@@ -248,32 +248,108 @@ function home() {
   const all = allPublic();
   $('hCount').textContent = all.length;
   $('hCities').textContent = new Set(all.map(e => e.cidade)).size;
-  const hl = ESPACOS.find(e => e.id === 'e5');
-  $('heroArt').innerHTML = `<div class="ha-panel"><div class="ha-board"><span>Outdoor · 9 × 3 m</span><b>Sua marca<br>aqui.</b></div><i class="ha-post"></i><i class="ha-ground"></i></div>
-    <span class="pin hl ha-pin">${brl(1200)} <small>/mês</small></span>
-    ${hl ? `<div class="ha-card"><span class="ha-ic">${ic(hl.tipo)}</span><div><b>${esc(hl.titulo)}</b><span>Dono respondeu em 5 min</span></div><span class="wa-dot">${ic('chat')}</span></div>` : ''}`;
   const e1 = ESPACOS.find(e => e.id === 'e1');
   $('hostImg').innerHTML = `<div class="hv-card">${card(e1)}</div>`;
-  $('homeCats').innerHTML = catBtns(null).replace('cat on', 'cat');
   $('rows').innerHTML =
     row('Em alta em Chapecó', all.filter(e => e.cidade === 'Chapecó'), 'data-city="Chapecó"') +
     row('Telões e TVs', all.filter(e => e.tipo === 'led' || e.tipo === 'tv'), 'data-rec="digital"') +
     row('À beira de rodovia', all.filter(e => e.rec.includes('rodovia')), 'data-rec="rodovia"') +
     row('Até R$ 700 por mês', all.filter(e => e.preco <= 700).sort((a, b) => a.preco - b.preco), 'data-max="700"');
+  hsRender();
+  // fundo do banner: o mapa da região com os preços (só para ver; a busca no mapa fica no Explorar)
   if (!heroMap) {
-    heroMap = baseMap($('heroMap'), {scrollWheelZoom:false});
+    heroMap = baseMap($('heroMap'), {zoomControl:false, maxBounds:null, minZoom:5, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
     pinsLayer(heroMap, allPublic, e => go('espaco-' + e.id));
   }
-  setTimeout(() => { heroMap.invalidateSize(); heroMap.fitBounds([[-27.45, -53.8], [-26.2, -50.9]], {padding:[30, 30]}); }, 0);
+  setTimeout(() => {
+    heroMap.invalidateSize();
+    // no computador os pinos ficam à direita da busca; no celular o mapa é uma faixa acima dela
+    const wide = innerWidth > 1000, left = Math.round($('heroSearch').getBoundingClientRect().right - $('heroMap').getBoundingClientRect().left + 40);
+    heroMap.fitBounds([[-27.4, -53.75], [-26.25, -51.0]], {paddingTopLeft:[wide ? left : 20, wide ? 90 : 30], paddingBottomRight:[wide ? 50 : 20, wide ? 50 : 50]});
+  }, 0);
 }
-$('ht').innerHTML += TIPOS.map(t => `<option value="${t.k}">${esc(t.n)}</option>`).join('');
-$('dlCidades').innerHTML = Object.keys(CIDADES).map(c => `<option value="${esc(c)}">`).join('');
-$('heroSearch').addEventListener('submit', ev => {
-  ev.preventDefault();
-  F.type = $('ht').value; F.max = +$('hp').value || 0; F.recs.clear();
-  pendingCity = $('hq').value;
-  go('explorar');
+
+/* ---------- busca da home ---------- */
+const H = {type:'', city:'', max:0};
+const PRICES = [0, 500, 800, 1000, 1500, 2500];
+const hsMatch = (h, skip) => allPublic().filter(e => match(e, {type:skip === 'type' ? '' : h.type, max:skip === 'max' ? 0 : h.max, recs:new Set(), city:skip === 'city' ? '' : h.city}));
+function hsRender() {
+  const byType = k => hsMatch({...H, type:k}).length;
+  $('hsTypes').innerHTML = TIPOS.map(t => `<button type="button" class="hs-chip${H.type === t.k ? ' on' : ''}" data-ht="${t.k}" aria-pressed="${H.type === t.k}"${!byType(t.k) && H.type !== t.k ? ' data-zero' : ''}>${ic(t.k)}${esc(t.n)}</button>`).join('');
+  $('hpBtn').textContent = H.max ? brl(H.max) + ' por mês' : 'Qualquer valor';
+  $('ddPrice').classList.toggle('set', !!H.max);
+  if (document.activeElement !== $('hq')) $('hq').value = H.city;
+  $('hqClear').hidden = !$('hq').value;
+  $('ddCity').classList.toggle('set', !!H.city);
+  const n = hsMatch(H).length;
+  $('hsGoT').textContent = n ? `Ver ${plural(n, 'espaço', 'espaços')}` : 'Nenhum espaço';
+  $('hsGo').disabled = !n;
+}
+function hsClose(except) {
+  [['hqList', 'hq'], ['hpList', 'hpBtn']].forEach(([l, b]) => { if (l !== except) { $(l).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } });
+}
+let hqActive = -1;
+function hqOpen() {
+  const q = norm($('hq').value);
+  const base = hsMatch(H, 'city');
+  const cnt = c => base.filter(e => e.cidade === c).length;
+  const cities = Object.keys(CIDADES).filter(c => !q || norm(c).includes(q)).sort((a, b) => cnt(b) - cnt(a) || a.localeCompare(b));
+  const opts = (q ? [] : [['', 'Todas as cidades', base.length]]).concat(cities.map(c => [c, c, cnt(c)]));
+  $('hqList').innerHTML = opts.length ? opts.map(([v, t, n], i) => `<li role="option" id="hqo${i}" data-city="${esc(v)}" aria-selected="${H.city === v}"${n ? '' : ' class="zero"'}>${v ? ic('pin') : ic('todos')}<span>${esc(t)}</span><small>${n ? plural(n, 'espaço', 'espaços') : 'nenhum'}</small></li>`).join('') : '<li class="none">Nenhuma cidade da região com esse nome</li>';
+  hqActive = -1;
+  hsClose('hqList');
+  $('hqList').hidden = false; $('hq').setAttribute('aria-expanded', 'true');
+}
+function hqPick(v) { H.city = v; $('hq').value = v; hsClose(); hsRender(); }
+$('hq').addEventListener('focus', hqOpen);
+$('hq').addEventListener('input', () => { $('hqClear').hidden = !$('hq').value; if (!$('hq').value) H.city = ''; hqOpen(); hsRender(); });
+$('hq').addEventListener('keydown', ev => {
+  const items = [...$('hqList').querySelectorAll('[data-city]')];
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    ev.preventDefault();
+    if ($('hqList').hidden) hqOpen();
+    hqActive = Math.max(0, Math.min(items.length - 1, hqActive + (ev.key === 'ArrowDown' ? 1 : -1)));
+    items.forEach((li, i) => li.classList.toggle('act', i === hqActive));
+    if (items[hqActive]) { $('hq').setAttribute('aria-activedescendant', items[hqActive].id); items[hqActive].scrollIntoView({block:'nearest'}); }
+  } else if (ev.key === 'Enter' && !$('hqList').hidden) {
+    const it = items[hqActive] || (norm($('hq').value) && items[0]);
+    if (it) { ev.preventDefault(); hqPick(it.dataset.city); }
+  } else if (ev.key === 'Escape') { hsClose(); }
 });
+$('hq').addEventListener('blur', () => setTimeout(() => {
+  if (!$('hqList').hidden && document.activeElement !== $('hq')) hsClose();
+  const c = cityKey($('hq').value);
+  H.city = c || ($('hq').value ? H.city : '');
+  hsRender();
+}, 160));
+$('hqList').addEventListener('mousedown', ev => ev.preventDefault());
+$('hqList').addEventListener('click', ev => { const li = ev.target.closest('[data-city]'); if (li) hqPick(li.dataset.city); });
+$('hqClear').addEventListener('click', () => { hqPick(''); $('hq').focus(); });
+$('hpBtn').addEventListener('click', () => {
+  if (!$('hpList').hidden) { hsClose(); return; }
+  const base = hsMatch(H, 'max');
+  $('hpList').innerHTML = PRICES.map(p => { const n = p ? base.filter(e => e.preco <= p).length : base.length; return `<li role="option" tabindex="-1" data-max="${p}" aria-selected="${H.max === p}"${n ? '' : ' class="zero"'}><span>${p ? 'Até ' + brl(p) : 'Qualquer valor'}</span><small>${n ? plural(n, 'espaço', 'espaços') : 'nenhum'}</small></li>`; }).join('');
+  hsClose('hpList');
+  $('hpList').hidden = false; $('hpBtn').setAttribute('aria-expanded', 'true');
+  ($('hpList').querySelector('[aria-selected=true]') || $('hpList').firstChild).focus();
+});
+$('hpList').addEventListener('click', ev => { const li = ev.target.closest('[data-max]'); if (li) { H.max = +li.dataset.max; hsClose(); hsRender(); $('hpBtn').focus(); } });
+$('hpList').addEventListener('keydown', ev => {
+  const li = ev.target.closest('[data-max]'); if (!li) return;
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); (ev.key === 'ArrowDown' ? li.nextElementSibling : li.previousElementSibling)?.focus(); }
+  if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); li.click(); }
+  if (ev.key === 'Escape' || ev.key === 'Tab') { hsClose(); $('hpBtn').focus(); }
+});
+$('hsTypes').addEventListener('click', ev => { const b = ev.target.closest('[data-ht]'); if (b) { H.type = H.type === b.dataset.ht ? '' : b.dataset.ht; hsRender(); } });
+document.addEventListener('mousedown', ev => { if (!ev.target.closest('.hs-dd')) hsClose(); });
+const hsApply = map => { F.type = H.type; F.max = H.max; F.recs.clear(); pendingCity = H.city; pendingMap = map; };
+$('heroSearch').addEventListener('submit', ev => { ev.preventDefault(); hsClose(); hsApply(false); go('explorar'); });
+$('hsMap').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); hsApply(true); go('explorar'); });
+[['tabAd', 'heroSearch'], ['tabOwn', 'hsOwner']].forEach(([t, p], i, all) => $(t).addEventListener('click', () => {
+  all.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; });
+  $('hsAlt').hidden = t === 'tabOwn';
+}));
+$('dlCidades').innerHTML = Object.keys(CIDADES).map(c => `<option value="${esc(c)}">`).join('');
 $('footLogo').innerHTML = LOGO;
 
 /* ---------- login e cadastro ---------- */

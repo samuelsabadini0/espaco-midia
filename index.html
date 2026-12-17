@@ -19,36 +19,43 @@
 <main>
 <!-- HOME -->
 <section data-view="inicio">
-  <div class="hero wrap">
-    <div>
-      <p class="kicker">Oeste de Santa Catarina</p>
-      <h1>A mídia certa para a sua marca, <em>no ponto certo</em>.</h1>
-      <p class="sub">Outdoors, telões, TVs e fachadas de Chapecó a São Miguel do Oeste. Compare, escolha e fale direto com o dono pelo WhatsApp.</p>
-      <form class="bigsearch" id="heroSearch">
-        <label class="seg"><b>Onde</b><input id="hq" list="dlCidades" placeholder="Qualquer cidade" autocomplete="off"></label>
-        <label class="seg"><b>Tipo</b><select id="ht"><option value="">Qualquer tipo</option></select></label>
-        <label class="seg"><b>Até</b><select id="hp"><option value="">Qualquer preço</option><option value="500">R$ 500 por mês</option><option value="1000">R$ 1.000 por mês</option><option value="1500">R$ 1.500 por mês</option><option value="2500">R$ 2.500 por mês</option></select></label>
-        <button class="go" aria-label="Buscar"><span class="ic" data-i="search"></span><span>Buscar</span></button>
-      </form>
-      <div class="trust"><span><span class="ic" data-i="pin"></span><b id="hCount">22</b>&nbsp;espaços em <b id="hCities">18</b>&nbsp;cidades</span><span><span class="ic" data-i="chat"></span>Contato direto, sem intermediário</span><span><span class="ic" data-i="check"></span>Sem comissão</span></div>
+  <div class="hb">
+    <div class="hb-bg" aria-hidden="true"><div id="heroMap"></div><i class="hb-fade"></i></div>
+    <div class="hb-in wrap">
+      <p class="hb-pill"><b>Oeste de SC</b><span><span id="hCount">22</span> espaços em <span id="hCities">17</span> cidades<span class="lt">, direto com o dono</span></span></p>
+      <h1>Os melhores espaços de mídia do Oeste para <em>anunciar</em></h1>
+      <div class="hs">
+        <div class="hs-tabs" role="tablist" aria-label="O que você quer fazer">
+          <button type="button" role="tab" id="tabAd" aria-selected="true" aria-controls="heroSearch">Quero anunciar</button>
+          <button type="button" role="tab" id="tabOwn" aria-selected="false" aria-controls="hsOwner">Tenho um espaço</button>
+        </div>
+        <form class="hs-card" id="heroSearch" role="tabpanel" aria-labelledby="tabAd" autocomplete="off">
+          <fieldset class="hs-f hs-types"><legend>Tipo de mídia</legend><div class="hs-chips" id="hsTypes"></div></fieldset>
+          <div class="hs-f hs-dd" id="ddCity">
+            <label for="hq">Cidade</label>
+            <input id="hq" placeholder="Todas as cidades" role="combobox" aria-expanded="false" aria-controls="hqList" aria-autocomplete="list" spellcheck="false">
+            <button type="button" class="hs-clear" id="hqClear" aria-label="Limpar cidade" hidden><span class="ic" data-i="close"></span></button>
+            <ul class="hs-pop" id="hqList" role="listbox" hidden></ul>
+          </div>
+          <div class="hs-f hs-dd" id="ddPrice">
+            <span class="hs-lbl" id="hpLbl">Até</span>
+            <button type="button" class="hs-val" id="hpBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="hpLbl hpBtn">Qualquer valor</button>
+            <ul class="hs-pop" id="hpList" role="listbox" hidden></ul>
+          </div>
+          <button class="hs-go" id="hsGo"><span id="hsGoT">Buscar espaços</span><i><span class="ic" data-i="arrow"></span></i></button>
+        </form>
+        <div class="hs-card hs-owner" id="hsOwner" role="tabpanel" aria-labelledby="tabOwn" hidden>
+          <div><b>Cadastre seu outdoor, telão ou fachada</b><span>Receba interessados direto no WhatsApp. São 10 créditos grátis por mês: uma mídia no ar sem pagar nada.</span></div>
+          <a class="link" href="#entrar" data-role="dono">Já tenho conta</a>
+          <a class="hs-go" href="#criar-conta" data-role="dono"><span>Cadastrar meu espaço</span><i><span class="ic" data-i="arrow"></span></i></a>
+        </div>
+        <p class="hs-alt" id="hsAlt">Prefere escolher pela região? <a href="#explorar" data-map="1" id="hsMap"><span class="ic" data-i="map"></span>Buscar no mapa</a></p>
+      </div>
     </div>
-    <div class="hero-art" id="heroArt"></div>
   </div>
-  <div class="cats-wrap"><div class="wrap"><nav class="cats" id="homeCats" aria-label="Tipos de mídia"></nav></div></div>
   <div class="wrap" id="rows"></div>
 
   <div class="wrap">
-    <div class="mapband">
-      <div class="mapband-txt">
-        <p class="kicker">Busca no mapa</p>
-        <h2>Escolha pelo trajeto do seu cliente.</h2>
-        <p>Ligue o mapa quando quiser buscar por região. Cada etiqueta mostra o preço por mês; a lista acompanha a área que você está vendo.</p>
-        <ul><li><span class="ic" data-i="check"></span>Aproxime na sua cidade ou numa avenida</li><li><span class="ic" data-i="check"></span>Filtre por tipo, preço e recursos</li><li><span class="ic" data-i="check"></span>Desligue o mapa e volte para a lista</li></ul>
-        <a class="btn" href="#explorar" data-map="1"><span class="ic" data-i="map"></span>Buscar no mapa</a>
-      </div>
-      <div class="mapband-map"><div id="heroMap"></div></div>
-    </div>
-
     <div class="host">
       <div class="host-txt">
         <p class="kicker">Para donos de espaço</p>

@@ -32,7 +32,7 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 
 ## Telas
 
-- **Home** (`#inicio`): busca por cidade, tipo e preço, categorias, fileiras de espaços, chamada para a busca no mapa e para donos de espaço.
+- **Home** (`#inicio`): banner com o título e a busca, tendo ao fundo o mapa da região com os preços. A busca tem abas "Quero anunciar" e "Tenho um espaço", tipos de mídia em botões, cidade com sugestões (mostra quantos espaços há em cada uma), faixa de preço e um botão que já diz quantos espaços vai encontrar. Abaixo: fileiras de espaços e chamada para donos.
 - **Explorar** (`#explorar`): abre em lista. O botão **Mapa** liga a busca no mapa (lista e mapa lado a lado, com "Buscar ao mover o mapa"); **Lista** ou **Fechar mapa** desliga. No celular, o botão flutuante alterna entre lista e mapa.
 - **Página do espaço** (`#espaco-<id>`): fotos, recursos, localização, cálculo do período e botão de WhatsApp (só para quem está logado).
 - **Login e cadastro** (`#entrar`, `#criar-conta`): escolha entre "Tenho um espaço" e "Quero anunciar".
