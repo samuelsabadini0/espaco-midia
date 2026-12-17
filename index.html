@@ -20,7 +20,7 @@
 <!-- HOME -->
 <section data-view="inicio">
   <div class="hb">
-    <div class="hb-bg" aria-hidden="true"><div id="heroMap"></div><i class="hb-fade"></i><a class="hb-mapcta" href="#explorar" data-hsmap><i><span class="ic" data-i="map"></span></i>Explorar o mapa</a></div>
+    <div class="hb-bg" aria-hidden="true"><div id="heroMap"></div><i class="hb-fade"></i></div>
     <div class="hb-in wrap">
       <p class="hb-pill"><b>Oeste de SC</b><span><span id="hCount">22</span> espaços em <span id="hCities">17</span> cidades<span class="lt">, direto com o dono</span></span></p>
       <h1>Os melhores espaços de mídia do Oeste para <em>anunciar</em></h1>
@@ -49,9 +49,19 @@
           <a class="link" href="#entrar" data-role="dono">Já tenho conta</a>
           <a class="hs-go" href="#criar-conta" data-role="dono"><span>Cadastrar meu espaço</span><i><span class="ic" data-i="arrow"></span></i></a>
         </div>
-        <div class="hs-alt" id="hsAlt"><a class="hs-map" href="#explorar" data-hsmap id="hsMap"><i><span class="ic" data-i="map"></span></i><span>Pesquisar no mapa<small>Escolha os espaços pela região</small></span></a><span class="hs-or">Veja onde fica cada espaço e o preço direto no mapa</span></div>
       </div>
     </div>
+  </div>
+  <div class="wrap">
+    <a class="msec" href="#explorar" data-hsmap aria-label="Pesquisar no mapa">
+      <div class="ms-txt">
+        <span class="ms-ic"><span class="ic" data-i="map"></span></span>
+        <h2>Pesquise no mapa</h2>
+        <p>Aproxime da sua cidade, arraste para os lados e veja o preço de cada espaço no lugar exato onde ele fica.</p>
+        <span class="btn ms-btn">Abrir o mapa<i><span class="ic" data-i="arrow"></span></i></span>
+      </div>
+      <div class="ms-map"><div id="msMap"></div></div>
+    </a>
   </div>
   <div class="wrap" id="rows"></div>
 

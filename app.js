@@ -239,7 +239,7 @@ addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
 /* ---------- home ---------- */
-let heroMap;
+let heroMap, msMap;
 const catBtns = sel => `<button type="button" class="cat${!sel ? ' on' : ''}" data-cat="">${ic('todos')}Todos</button>` + TIPOS.map(t => `<button type="button" class="cat${sel === t.k ? ' on' : ''}" data-cat="${t.k}">${ic(t.k)}${esc(t.n)}</button>`).join('');
 function row(title, list, attrs) {
   if (!list.length) return '';
@@ -263,7 +263,13 @@ function home() {
     pinsLayer(heroMap, allPublic, e => go('espaco-' + e.id));
     heroMap.on('click', () => { hsClose(); hsApply(true); go('explorar'); });
   }
+  if (!msMap) {
+    msMap = baseMap($('msMap'), {zoomControl:false, maxBounds:null, minZoom:5, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
+    pinsLayer(msMap, allPublic, () => {});
+  }
   setTimeout(() => {
+    msMap.invalidateSize();
+    msMap.setView([-27.0, -52.45], innerWidth > 760 ? 9 : 8);
     heroMap.invalidateSize();
     // no computador os pinos ficam à direita da busca; no celular o mapa é uma faixa acima dela
     const wide = innerWidth > 1000, left = Math.round($('heroSearch').getBoundingClientRect().right - $('heroMap').getBoundingClientRect().left + 40);
@@ -349,7 +355,6 @@ $('heroSearch').addEventListener('submit', ev => { ev.preventDefault(); hsClose(
 document.querySelectorAll('[data-hsmap]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); hsClose(); hsApply(true); go('explorar'); }));
 [['tabAd', 'heroSearch'], ['tabOwn', 'hsOwner']].forEach(([t, p], i, all) => $(t).addEventListener('click', () => {
   all.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; });
-  $('hsAlt').hidden = t === 'tabOwn';
 }));
 $('dlCidades').innerHTML = Object.keys(CIDADES).map(c => `<option value="${esc(c)}">`).join('');
 $('footLogo').innerHTML = LOGO;
