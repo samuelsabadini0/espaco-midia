@@ -1,7 +1,7 @@
 # Espaço Mídia
 
 Protótipo visual de um marketplace de mídia exterior e indoor para o Oeste de Santa Catarina.
-Donos de outdoors, telões, TVs e fachadas cadastram seus espaços. Quem quer anunciar busca pelo mapa e fala direto com o dono pelo WhatsApp.
+Donos de outdoors, telões, TVs e fachadas cadastram seus espaços. Quem quer anunciar busca na lista ou no mapa e fala direto com o dono pelo WhatsApp.
 
 > Só o visual por enquanto: não há servidor nem banco de dados. O que é cadastrado fica salvo no navegador (localStorage). Espaços, nomes, números de WhatsApp e preços são de exemplo.
 
@@ -23,10 +23,17 @@ Depois abra http://localhost:8080.
 
 Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em cada versão, sem preencher nada.
 
+## Identidade visual
+
+- **Símbolo:** uma placa amarela com ponteira de mapa, a mesma forma dos pinos de preço no mapa.
+- **Tipografia:** [Funnel Display](https://fonts.google.com/specimen/Funnel+Display) nos títulos, preços e marca; [Funnel Sans](https://fonts.google.com/specimen/Funnel+Sans) no texto.
+- **Cores:** amarelo placa `#FFD400` nos botões principais, tinta `#141412`, papel branco e areia `#F6F5F1` nas superfícies.
+- **Fotos:** os espaços de exemplo não têm fotos; o espaço da foto mostra o tipo da mídia. As fotos que o dono envia no cadastro aparecem nos cards e na página do espaço.
+
 ## Telas
 
-- **Home** (`#inicio`): busca por cidade, tipo e preço, categorias, fileiras de espaços, mapa e chamada para donos de espaço.
-- **Explorar** (`#explorar`): lista de cards e mapa lado a lado, categorias, janela de filtros e lista que acompanha a área do mapa.
+- **Home** (`#inicio`): busca por cidade, tipo e preço, categorias, fileiras de espaços, chamada para a busca no mapa e para donos de espaço.
+- **Explorar** (`#explorar`): abre em lista. O botão **Mapa** liga a busca no mapa (lista e mapa lado a lado, com "Buscar ao mover o mapa"); **Lista** ou **Fechar mapa** desliga. No celular, o botão flutuante alterna entre lista e mapa.
 - **Página do espaço** (`#espaco-<id>`): fotos, recursos, localização, cálculo do período e botão de WhatsApp (só para quem está logado).
 - **Login e cadastro** (`#entrar`, `#criar-conta`): escolha entre "Tenho um espaço" e "Quero anunciar".
 - **Painel do proprietário** (`#painel`): créditos, métricas e lista de anúncios (ativa, pausada, rascunho).
@@ -54,4 +61,4 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 
 ## Mapa
 
-O mapa desenha os municípios a partir de `data/municipios.json`. Quando o site roda num servidor comum, ele também carrega ruas e nomes do mapa base da CARTO (dados do OpenStreetMap). Se essas imagens forem bloqueadas, fica só o desenho dos municípios.
+O mapa desenha os municípios a partir de `data/municipios.json`. Quando o site roda num servidor comum, ele também carrega as ruas do [OpenStreetMap](https://www.openstreetmap.org/copyright), mostradas em tons neutros. Se essas imagens forem bloqueadas, fica só o desenho dos municípios.
