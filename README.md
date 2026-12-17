@@ -63,3 +63,7 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 ## Mapa
 
 O mapa desenha os municípios a partir de `data/municipios.json`. Quando o site roda num servidor comum, ele também carrega as ruas do [OpenStreetMap](https://www.openstreetmap.org/copyright), mostradas em tons neutros. Se essas imagens forem bloqueadas, fica só o desenho dos municípios.
+
+## Publicar uma mudança
+
+O GitHub Pages manda o navegador guardar os arquivos por 10 minutos. Ao mudar `app.css`, `app.js` ou `data.js`, troque o número `?v=` nos três links do `index.html` (por exemplo, pela data e hora). Assim quem já abriu o site recebe a versão nova logo no próximo carregamento.
