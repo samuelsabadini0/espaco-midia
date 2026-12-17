@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="app.css?v=202612171942">
+<link rel="stylesheet" href="app.css?v=202612172040">
 </head>
 <body>
 <header id="top"></header>
@@ -22,8 +22,7 @@
   <div class="hb">
     <div class="hb-bg" aria-hidden="true"><div id="heroMap"></div><i class="hb-fade"></i></div>
     <div class="hb-in wrap">
-      <p class="hb-pill"><b>Oeste de SC</b><span><span id="hCount">22</span> espaços em <span id="hCities">17</span> cidades<span class="lt">, direto com o dono</span></span></p>
-      <h1>Os melhores espaços de mídia <span class="h1-ic" aria-hidden="true"><i class="t3 ty"><span class="ic" data-i="outdoor"></span></i><i class="t3 tk"><span class="ic" data-i="led"></span></i><i class="t3 tw"><span class="ic" data-i="tv"></span></i><b>+</b></span> do&nbsp;Oeste para <em>anunciar</em></h1>
+      <h1>Os melhores espaços de mídia <span class="h1-ic" aria-hidden="true"><i class="h3d ty"><span class="ic" data-i="outdoor"></span></i><i class="h3d tk"><span class="ic" data-i="led"></span></i><i class="h3d tw"><span class="ic" data-i="tv"></span></i><b>+</b></span> do&nbsp;Oeste para <em>anunciar</em></h1>
       <div class="hs">
         <div class="hs-tabs" role="tablist" aria-label="O que você quer fazer">
           <button type="button" role="tab" id="tabAd" aria-selected="true" aria-controls="heroSearch">Quero anunciar</button>
@@ -45,23 +44,18 @@
           <button class="hs-go" id="hsGo"><span id="hsGoT">Buscar espaços</span><i><span class="ic" data-i="arrow"></span></i></button>
         </form>
         <div class="hs-card hs-owner" id="hsOwner" role="tabpanel" aria-labelledby="tabOwn" hidden>
-          <div><b>Cadastre seu outdoor, telão ou fachada</b><span>Receba interessados direto no WhatsApp. São 10 créditos grátis por mês: uma mídia no ar sem pagar nada.</span></div>
+          <div><b>Cadastre seu outdoor, telão ou fachada</b><span>Receba interessados direto no WhatsApp. Você ganha 10 créditos grátis no primeiro mês: uma mídia no ar sem pagar nada.</span></div>
           <a class="link" href="#entrar" data-role="dono">Já tenho conta</a>
           <a class="hs-go" href="#criar-conta" data-role="dono"><span>Cadastrar meu espaço</span><i><span class="ic" data-i="arrow"></span></i></a>
         </div>
+        <a class="hs-mapc" id="hsMapCard" href="#explorar" data-hsmap>
+          <span class="ms-ic"><span class="ic" data-i="map"></span></span>
+          <b>Pesquise no mapa</b>
+          <span class="hm-t">Veja o preço de cada espaço onde ele fica.</span>
+          <span class="hm-go">Abrir o mapa<i><span class="ic" data-i="arrow"></span></i></span>
+        </a>
       </div>
     </div>
-  </div>
-  <div class="wrap">
-    <a class="msec" href="#explorar" data-hsmap aria-label="Pesquisar no mapa">
-      <div class="ms-txt">
-        <span class="ms-ic"><span class="ic" data-i="map"></span></span>
-        <h2>Pesquise no mapa</h2>
-        <p>Aproxime da sua cidade, arraste para os lados e veja o preço de cada espaço no lugar exato onde ele fica.</p>
-        <span class="btn ms-btn">Abrir o mapa<i><span class="ic" data-i="arrow"></span></i></span>
-      </div>
-      <div class="ms-map"><div id="msMap"></div></div>
-    </a>
   </div>
   <div class="wrap" id="rows"></div>
 
@@ -70,14 +64,14 @@
       <div class="host-txt">
         <p class="kicker">Para donos de espaço</p>
         <h2>Seu outdoor parado pode estar no mapa hoje.</h2>
-        <p>Cadastre em poucos minutos e receba interessados direto no seu WhatsApp. Toda conta ganha <b>10 créditos por mês</b>: o suficiente para manter <b>uma mídia no ar sem pagar nada</b>.</p>
+        <p>Cadastre em poucos minutos e receba interessados direto no seu WhatsApp. Toda conta nova ganha <b>10 créditos grátis no primeiro mês</b>: o suficiente para deixar <b>uma mídia no ar por 30 dias sem pagar nada</b>.</p>
         <a class="btn" href="#criar-conta" data-role="dono">Cadastrar meu espaço</a>
       </div>
       <div class="host-vis">
         <div class="hv-img" id="hostImg"></div>
         <div class="host-card">
-          <p class="hc-k"><span class="ic" data-i="cal"></span>Seu mês no Aluga Mídia</p>
-          <div class="hc-row"><i class="hc-ic"><span class="ic" data-i="coin"></span></i><span>Créditos grátis<small>Renovam todo mês</small></span><b>+10</b></div>
+          <p class="hc-k"><span class="ic" data-i="cal"></span>Seu primeiro mês no Aluga Mídia</p>
+          <div class="hc-row"><i class="hc-ic"><span class="ic" data-i="coin"></span></i><span>Créditos de boas-vindas<small>Grátis no primeiro mês</small></span><b>+10</b></div>
           <div class="hc-row"><i class="hc-ic"><span class="ic" data-i="outdoor"></span></i><span>1 mídia ativa<small>30 dias no mapa</small></span><b>−10</b></div>
           <div class="hc-tot"><span>Você paga</span><em>Grátis</em><b>R$ 0</b></div>
         </div>
@@ -139,7 +133,7 @@
         <label class="fl"><span>E-mail</span><input id="se" type="email" required placeholder="voce@email.com"></label>
         <label class="fl"><span>Senha</span><input id="sp" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres"></label>
       </div>
-      <div class="gift" id="gift"><span class="coin lg"></span><span><b>10 créditos grátis por mês</b><br><span class="muted">Uma mídia ativa sem pagar nada.</span></span></div>
+      <div class="gift" id="gift"><span class="coin lg"></span><span><b>10 créditos grátis no primeiro mês</b><br><span class="muted">Uma mídia no ar por 30 dias sem pagar nada.</span></span></div>
       <button class="btn big" id="suBtn">Criar conta grátis</button>
       <p class="center small">Já tem conta? <a href="#entrar"><b>Entrar</b></a></p>
     </div>
@@ -284,7 +278,7 @@
         <p id="cCover"></p>
       </div>
       <ol class="cr-how">
-        <li><i>1</i><b>+10 grátis todo mês</b><span>Caem na sua conta no dia 1º.</span></li>
+        <li><i>1</i><b>+10 grátis no primeiro mês</b><span>Caem na sua conta assim que você se cadastra.</span></li>
         <li><i>2</i><b>10 créditos por mídia ativa</b><span>Cobrados ao publicar e a cada renovação mensal.</span></li>
         <li><i>3</i><b>Pausou, não paga</b><span>Mídia pausada não é renovada no mês seguinte.</span></li>
       </ol>
@@ -320,8 +314,8 @@
 <datalist id="dlCidades"></datalist>
 
 <script src="lib/leaflet.js"></script>
-<script src="data.js?v=202612171942"></script>
-<script src="app.js?v=202612171942"></script>
+<script src="data.js?v=202612172040"></script>
+<script src="app.js?v=202612172040"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

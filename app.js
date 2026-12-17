@@ -83,13 +83,12 @@ function seedOwner(name, email, wa, city) {
     {...e4, status:'pausada', paid:curM, fotos:[]},
     {id:'d1', tipo:'led', titulo:'Telão no posto da BR-282', cidade:'Xaxim', end:'BR-282, posto Trevo', lat:-26.9660, lng:-52.5420, preco:1400, dim:'4 × 3 m · inserção de 15 s', min:'1 mês', rec:['digital','ilum','rodovia'], dono:name, wa:'49999110001', desc:'Telão novo na loja de conveniência, de frente para a rodovia.', status:'rascunho', fotos:[]}
   ];
-  S.credits = 10;
+  S.credits = 30;
   S.ledger = [
     {d:d(pm,5), t:'Créditos grátis de boas-vindas', v:10},
     {d:d(pm,5), t:'Publicou: ' + e1.titulo, v:-10},
-    {d:d(pm,12), t:'Compra: pacote de 30 créditos', v:30},
+    {d:d(pm,12), t:'Compra: pacote de 60 créditos', v:60},
     {d:d(pm,12), t:'Publicou: ' + e4.titulo, v:-10},
-    {d:dstr(m1), t:'Créditos grátis de ' + mesN(m1), v:10},
     {d:dstr(m1), t:'Renovação: ' + e1.titulo, v:-10},
     {d:dstr(m1), t:'Renovação: ' + e4.titulo, v:-10},
     {d:dstr(m1), t:'Pausou: ' + e4.titulo, v:0}
@@ -239,7 +238,7 @@ addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
 /* ---------- home ---------- */
-let heroMap, msMap;
+let heroMap;
 const catBtns = sel => `<button type="button" class="cat${!sel ? ' on' : ''}" data-cat="">${ic('todos')}Todos</button>` + TIPOS.map(t => `<button type="button" class="cat${sel === t.k ? ' on' : ''}" data-cat="${t.k}">${ic(t.k)}${esc(t.n)}</button>`).join('');
 function row(title, list, attrs) {
   if (!list.length) return '';
@@ -247,8 +246,6 @@ function row(title, list, attrs) {
 }
 function home() {
   const all = allPublic();
-  $('hCount').textContent = all.length;
-  $('hCities').textContent = new Set(all.map(e => e.cidade)).size;
   const e1 = ESPACOS.find(e => e.id === 'e1');
   $('hostImg').innerHTML = `<div class="hv-card">${card(e1)}</div>`;
   $('rows').innerHTML =
@@ -263,17 +260,11 @@ function home() {
     pinsLayer(heroMap, allPublic, e => go('espaco-' + e.id));
     heroMap.on('click', () => { hsClose(); hsApply(true); go('explorar'); });
   }
-  if (!msMap) {
-    msMap = baseMap($('msMap'), {zoomControl:false, maxBounds:null, minZoom:5, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
-    pinsLayer(msMap, allPublic, () => {});
-  }
   setTimeout(() => {
-    msMap.invalidateSize();
-    msMap.setView([-27.0, -52.45], innerWidth > 760 ? 9 : 8);
     heroMap.invalidateSize();
-    // no computador os pinos ficam à direita da busca; no celular o mapa é uma faixa acima dela
+    // no computador os pinos ficam à direita da busca e acima do card do mapa; no celular o mapa é uma faixa acima dela
     const wide = innerWidth > 1000, left = Math.round($('heroSearch').getBoundingClientRect().right - $('heroMap').getBoundingClientRect().left + 40);
-    heroMap.fitBounds([[-27.4, -53.75], [-26.25, -51.0]], {paddingTopLeft:[wide ? left : 20, wide ? 90 : 30], paddingBottomRight:[wide ? 50 : 20, wide ? 50 : 50]});
+    heroMap.fitBounds([[-27.4, -53.75], [-26.25, -51.0]], {paddingTopLeft:[wide ? left : 20, wide ? 70 : 30], paddingBottomRight:[wide ? 50 : 20, wide ? 290 : 50]});
   }, 0);
 }
 
@@ -355,6 +346,7 @@ $('heroSearch').addEventListener('submit', ev => { ev.preventDefault(); hsClose(
 document.querySelectorAll('[data-hsmap]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); hsClose(); hsApply(true); go('explorar'); }));
 [['tabAd', 'heroSearch'], ['tabOwn', 'hsOwner']].forEach(([t, p], i, all) => $(t).addEventListener('click', () => {
   all.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; });
+  $('hsMapCard').hidden = t === 'tabOwn';
 }));
 $('dlCidades').innerHTML = Object.keys(CIDADES).map(c => `<option value="${esc(c)}">`).join('');
 $('footLogo').innerHTML = LOGO;
@@ -624,9 +616,9 @@ function panel() {
   const act = S.mine.filter(m => m.status === 'ativa');
   $('kViews').textContent = act.reduce((s, m) => s + views(m), 0).toLocaleString('pt-BR');
   $('kWa').textContent = act.reduce((s, m) => s + clicks(m), 0);
-  const after = S.credits + 10 - a * 10;
+  const after = S.credits - a * 10;
   $('renew').className = 'renew' + (after < 0 ? ' warn' : '');
-  $('renew').innerHTML = `${ic('coin')}<span>Renovação em <b>${dstr(nextRenew)}</b>: +10 grátis − ${a * 10} das mídias ativas = <b>${after} créditos</b>${after < 0 ? '. Falta saldo: compre créditos ou pause uma mídia.' : ''}</span>${after < 0 ? '<a href="#creditos">Comprar créditos</a>' : ''}`;
+  $('renew').innerHTML = `${ic('coin')}<span>Renovação em <b>${dstr(nextRenew)}</b>: ${a * 10} créditos das mídias ativas. Saldo depois: <b>${after} créditos</b>${after < 0 ? '. Falta saldo: compre créditos ou pause uma mídia.' : ''}</span>${after < 0 ? '<a href="#creditos">Comprar créditos</a>' : ''}`;
   const cnt = k => S.mine.filter(m => !k || m.status === k).length;
   $('stTabs').innerHTML = [['', 'Todos'], ['ativa', 'Ativas'], ['pausada', 'Pausadas'], ['rascunho', 'Rascunhos']].map(([k, n]) => `<button type="button" class="${stF === k ? 'on' : ''}" data-stf="${k}">${n} (${cnt(k)})</button>`).join('');
   const list = S.mine.filter(m => !stF || m.status === stF);
@@ -688,7 +680,7 @@ function buy(c, p) {
 function credits() {
   $('cBal').textContent = S.credits;
   const a = actives();
-  $('cCover').innerHTML = `${plural(a, 'mídia ativa', 'mídias ativas')}. Na renovação de <b>${dstr(nextRenew)}</b>: +10 grátis − ${a * 10} = <b>${S.credits + 10 - a * 10} créditos</b>.`;
+  $('cCover').innerHTML = `${plural(a, 'mídia ativa', 'mídias ativas')}. Na renovação de <b>${dstr(nextRenew)}</b> saem ${a * 10} créditos. Saldo depois: <b>${S.credits - a * 10} créditos</b>.`;
   $('packs').innerHTML = packHTML();
   $('ledger').innerHTML = S.ledger.slice().reverse().map(l => `<tr><td>${esc(l.d)}</td><td>${esc(l.t)}</td><td class="r ${l.v > 0 ? 'pos' : l.v < 0 ? 'neg' : ''}">${l.v > 0 ? '+' : ''}${l.v || '—'}</td></tr>`).join('');
 }

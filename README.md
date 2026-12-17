@@ -33,7 +33,7 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 
 ## Telas
 
-- **Home** (`#inicio`): banner com o título (com ícones 3D de outdoor, telão e TV entre as palavras) e a busca, tendo ao fundo o mapa da região com os preços. A busca tem abas "Quero anunciar" e "Tenho um espaço", tipos de mídia em botões, cidade com sugestões (mostra quantos espaços há em cada uma), faixa de preço e um botão que já diz quantos espaços vai encontrar. Logo abaixo do banner, o card **Pesquise no mapa** (com uma prévia do mapa) abre o Explorar com o mapa ligado e os mesmos filtros; um clique no mapa do banner faz o mesmo. Abaixo: fileiras de espaços e chamada para donos.
+- **Home** (`#inicio`): banner com o título (com ícones 3D de outdoor, telão e TV entre as palavras) e a busca, tendo ao fundo o mapa da região com os preços. A busca tem abas "Quero anunciar" e "Tenho um espaço", tipos de mídia em botões, cidade com sugestões (mostra quantos espaços há em cada uma), faixa de preço e um botão que já diz quantos espaços vai encontrar. Ao lado da busca, o card **Pesquise no mapa** abre o Explorar com o mapa ligado e os mesmos filtros; um clique no mapa do banner faz o mesmo. Abaixo: fileiras de espaços e chamada para donos.
 - **Explorar** (`#explorar`): abre em lista. O botão **Mapa** liga a busca no mapa (lista e mapa lado a lado, com "Buscar ao mover o mapa"); **Lista** ou **Fechar mapa** desliga. No celular, o botão flutuante alterna entre lista e mapa.
 - **Página do espaço** (`#espaco-<id>`): fotos, recursos, localização, cálculo do período e botão de WhatsApp (só para quem está logado).
 - **Login e cadastro** (`#entrar`, `#criar-conta`): escolha entre "Tenho um espaço" e "Quero anunciar".
@@ -44,9 +44,9 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 
 ## Modelo de créditos (freemium)
 
-- Toda conta de proprietário recebe 10 créditos grátis por mês.
+- Toda conta nova de proprietário recebe 10 créditos grátis no primeiro mês.
 - Cada mídia ativa usa 10 créditos por mês, cobrados ao publicar e na renovação do dia 1º.
-- Com isso, uma mídia fica no ar sem custo. Para mais mídias, o dono compra créditos.
+- Com isso, a primeira mídia fica no ar por 30 dias sem custo. Depois, ou para mais mídias, o dono compra créditos.
 - Mídia pausada não é renovada no mês seguinte e pode ser reativada sem custo dentro do mês já pago.
 
 ## Arquivos
