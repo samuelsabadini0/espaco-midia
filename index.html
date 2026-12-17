@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espaço Mídia</title>
+<meta name="claude:search" content="Protótipo de marketplace de mídia exterior: donos de outdoors, telões, TVs e fachadas cadastram seus espaços e quem quer anunciar busca no mapa e fala direto no WhatsApp. Tem home, login e cadastro, página de cada espaço, painel do proprietário com cadastro passo a passo e créditos, e busca por mapa com filtros. Visual branco e limpo com amarelo nos botões, no estilo de um site de aluguel por temporada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top"></header>
+
+<main>
+<!-- HOME -->
+<section data-view="inicio">
+  <div class="hero wrap">
+    <h1>Outdoors, telões e espaços para a sua marca no Oeste de SC</h1>
+    <p class="sub">Encontre no mapa, compare e fale direto com o dono pelo WhatsApp.</p>
+    <form class="bigsearch" id="heroSearch">
+      <label class="seg"><b>Onde</b><input id="hq" list="dlCidades" placeholder="Buscar cidade" autocomplete="off"></label>
+      <label class="seg"><b>Tipo de mídia</b><select id="ht"><option value="">Qualquer tipo</option></select></label>
+      <label class="seg"><b>Preço por mês</b><select id="hp"><option value="">Qualquer preço</option><option value="500">Até R$ 500</option><option value="1000">Até R$ 1.000</option><option value="1500">Até R$ 1.500</option><option value="2500">Até R$ 2.500</option></select></label>
+      <button class="go" aria-label="Buscar"><span class="ic" data-i="search"></span><span class="go-t">Buscar</span></button>
+    </form>
+  </div>
+  <div class="cats-wrap"><div class="wrap"><nav class="cats" id="homeCats" aria-label="Tipos de mídia"></nav></div></div>
+  <div class="wrap" id="rows"></div>
+
+  <div class="wrap">
+    <div class="mapband">
+      <div id="heroMap"></div>
+      <div class="mapband-txt">
+        <h2>Veja tudo no mapa</h2>
+        <p>Cada pino é um espaço disponível, com preço por mês. Aproxime na sua cidade e escolha o ponto pelo trajeto do seu cliente.</p>
+        <a class="btn dark" href="#explorar"><span class="ic" data-i="map"></span>Abrir o mapa</a>
+      </div>
+    </div>
+
+    <div class="host">
+      <div class="host-txt">
+        <p class="kicker">Para donos de espaço</p>
+        <h2>Tem um outdoor, telão ou fachada parado?</h2>
+        <p>Cadastre em poucos minutos e receba interessados direto no seu WhatsApp. Toda conta ganha <b>10 créditos por mês</b>, o suficiente para manter <b>uma mídia no ar sem pagar nada</b>.</p>
+        <a class="btn" href="#criar-conta" data-role="dono">Cadastrar meu espaço</a>
+      </div>
+      <div class="host-card">
+        <div class="hc-row"><span>Créditos grátis todo mês</span><b>+10</b></div>
+        <div class="hc-row"><span>1 mídia ativa por 1 mês</span><b>−10</b></div>
+        <div class="hc-row tot"><span>Você paga</span><b>R$ 0</b></div>
+        <p class="muted small">Mais mídias? Compre créditos a partir de R$ 19,90 (preço de exemplo).</p>
+      </div>
+    </div>
+
+    <div class="how">
+      <div><span class="ic big" data-i="pin"></span><h3>Encontre no mapa</h3><p>Filtre por cidade, tipo, preço e o que o espaço oferece.</p></div>
+      <div><span class="ic big" data-i="chat"></span><h3>Fale com o dono</h3><p>O contato é direto pelo WhatsApp, sem intermediário.</p></div>
+      <div><span class="ic big" data-i="check"></span><h3>Feche do seu jeito</h3><p>Prazo, arte e pagamento vocês combinam entre si. Sem comissão.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGIN -->
+<section data-view="entrar" class="authpage">
+  <form id="loginForm" class="authcard">
+    <h1 class="ac-head">Entrar</h1>
+    <div class="ac-body">
+      <h2>Bem-vindo de volta</h2>
+      <div class="tabs" role="radiogroup" aria-label="Tipo de conta">
+        <input type="radio" name="lrole" id="lr1" value="dono" checked><label for="lr1">Tenho um espaço</label>
+        <input type="radio" name="lrole" id="lr2" value="anunciante"><label for="lr2">Quero anunciar</label>
+      </div>
+      <div class="stack-in">
+        <label class="fl"><span>E-mail</span><input id="le" type="email" required placeholder="voce@email.com"></label>
+        <label class="fl"><span>Senha</span><input id="lp" type="password" required placeholder="Sua senha"></label>
+      </div>
+      <button class="btn big">Entrar</button>
+      <p class="center small"><a href="#entrar" id="forgot">Esqueci minha senha</a></p>
+      <div class="or"><span>ou veja o protótipo como</span></div>
+      <div class="two-btn"><button type="button" class="btn line" data-demo="dono">Proprietário</button><button type="button" class="btn line" data-demo="anunciante">Anunciante</button></div>
+      <p class="center small">Não tem conta? <a href="#criar-conta"><b>Cadastre-se grátis</b></a></p>
+    </div>
+  </form>
+</section>
+
+<!-- CADASTRO -->
+<section data-view="criar-conta" class="authpage">
+  <form id="signupForm" class="authcard">
+    <h1 class="ac-head">Criar conta</h1>
+    <div class="ac-body">
+      <h2>Como você vai usar o Espaço Mídia?</h2>
+      <div class="roles">
+        <input type="radio" name="srole" id="sr1" value="dono" checked>
+        <label for="sr1"><span class="ic" data-i="outdoor"></span><b>Tenho um espaço</b><small>Quero cadastrar outdoor, telão, TV ou fachada</small></label>
+        <input type="radio" name="srole" id="sr2" value="anunciante">
+        <label for="sr2"><span class="ic" data-i="search"></span><b>Quero anunciar</b><small>Quero encontrar e alugar espaços de mídia</small></label>
+      </div>
+      <div class="stack-in">
+        <label class="fl"><span>Nome completo</span><input id="sn" required placeholder="Seu nome"></label>
+        <label class="fl"><span>WhatsApp</span><input id="sw" type="tel" required placeholder="(49) 99999-0000" inputmode="tel"></label>
+        <label class="fl"><span>Cidade</span><input id="sc" list="dlCidades" required placeholder="Chapecó"></label>
+        <label class="fl"><span>E-mail</span><input id="se" type="email" required placeholder="voce@email.com"></label>
+        <label class="fl"><span>Senha</span><input id="sp" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres"></label>
+      </div>
+      <div class="gift" id="gift"><span class="coin">10</span><span><b>10 créditos grátis por mês</b><br><span class="muted">Uma mídia ativa sem pagar nada.</span></span></div>
+      <button class="btn big" id="suBtn">Criar conta grátis</button>
+      <p class="center small">Já tem conta? <a href="#entrar"><b>Entrar</b></a></p>
+    </div>
+  </form>
+</section>
+
+<!-- EXPLORAR -->
+<section data-view="explorar" class="explore">
+  <div class="cats-wrap"><div class="xpad cats-row"><nav class="cats" id="exCats" aria-label="Tipos de mídia"></nav><button class="btn line sm filt" id="filtBtn" type="button"><span class="ic" data-i="sliders"></span>Filtros<span class="badge" id="filtN" hidden></span></button></div></div>
+  <div class="ex-body" id="exBody">
+    <div class="ex-list">
+      <div class="ex-head"><h1 id="exCount"></h1>
+        <label class="sort">Ordenar <select id="fSort"><option value="rel">Relevância</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option></select></label></div>
+      <div class="grid" id="exGrid"></div>
+    </div>
+    <div class="ex-map"><div id="map"></div>
+      <label class="map-chk"><input type="checkbox" id="fBounds" checked> Buscar ao mover o mapa</label></div>
+  </div>
+  <button class="btn dark pillbtn toggle-view" id="toggleView" type="button"><span id="tvTxt">Mostrar mapa</span><span class="ic" data-i="map" id="tvIc"></span></button>
+</section>
+
+<!-- DETALHE DO ESPAÇO -->
+<section data-view="espaco"><div class="wrap dwrap" id="det"></div></section>
+
+<!-- FAVORITOS -->
+<section data-view="favoritos">
+  <div class="wrap pad">
+    <h1 class="h1">Favoritos</h1>
+    <div class="grid" id="favGrid"></div>
+  </div>
+</section>
+
+<!-- PAINEL -->
+<section data-view="painel">
+  <div class="wrap pad">
+    <div class="dash-head">
+      <h1 class="h1" id="dHello">Olá</h1>
+      <a class="btn" href="#nova-midia" id="newBtn"><span class="ic" data-i="plus"></span>Cadastrar mídia</a>
+    </div>
+    <div class="stats">
+      <a class="stat" href="#creditos"><span>Créditos</span><b><i class="coin sm"></i><em id="kCred">0</em></b><small id="kCredSub"></small></a>
+      <div class="stat"><span>Mídias ativas</span><b id="kAct">0</b><small id="kActSub"></small></div>
+      <div class="stat"><span>Visualizações no mês</span><b id="kViews">0</b><small>nos seus anúncios</small></div>
+      <div class="stat"><span>Cliques no WhatsApp</span><b id="kWa">0</b><small>interessados no mês</small></div>
+    </div>
+    <p class="renew" id="renew"></p>
+    <div class="list-head"><h2 class="h2">Seus anúncios</h2><div class="tabs sm" id="stTabs"></div></div>
+    <div id="myList"></div>
+  </div>
+</section>
+
+<!-- CADASTRO DE MÍDIA (passo a passo) -->
+<section data-view="nova-midia" class="wiz">
+  <form id="mediaForm" class="wiz-in">
+    <div class="step" data-step="1">
+      <h1>Qual tipo de espaço você quer anunciar?</h1>
+      <div class="tiles t3" id="mType"></div>
+    </div>
+    <div class="step" data-step="2">
+      <h1>Onde fica o seu espaço?</h1>
+      <p class="sub">O endereço aparece no anúncio. Toque no mapa para marcar o ponto exato e arraste o pino se precisar.</p>
+      <div class="stack-in">
+        <label class="fl"><span>Cidade</span><input id="mC" list="dlCidades" placeholder="Chapecó"></label>
+        <label class="fl"><span>Endereço ou ponto de referência</span><input id="mE" placeholder="Av. Getúlio Vargas, 1450"></label>
+      </div>
+      <div id="pickMap"></div>
+    </div>
+    <div class="step" data-step="3">
+      <h1>Conte os detalhes</h1>
+      <p class="sub">Um bom título diz o tipo e o lugar. Na descrição, fale do fluxo, da visibilidade e do que está incluso.</p>
+      <label class="fl"><span>Título</span><input id="mT" maxlength="60" placeholder="Outdoor na Av. Getúlio Vargas"></label>
+      <p class="count"><span id="mTn">0</span>/60</p>
+      <label class="fl"><span>Descrição</span><textarea id="mD" rows="5" maxlength="500" placeholder="Ponto em frente ao semáforo mais movimentado do centro…"></textarea></label>
+      <div class="three">
+        <label class="fl"><span>Preço por mês (R$)</span><input id="mP" type="number" min="0" step="10" placeholder="1200" inputmode="numeric"></label>
+        <label class="fl"><span>Medidas</span><input id="mDim" placeholder="9 × 3 m"></label>
+        <label class="fl"><span>Período mínimo</span><select id="mMin"><option>1 mês</option><option>2 meses</option><option>3 meses</option><option>6 meses</option><option>12 meses</option></select></label>
+      </div>
+    </div>
+    <div class="step" data-step="4">
+      <h1>O que o seu espaço oferece?</h1>
+      <p class="sub">Marque tudo que vale para este ponto. Isso aparece no anúncio e nos filtros de busca.</p>
+      <div class="tiles t3 feats" id="mFeats"></div>
+    </div>
+    <div class="step" data-step="5">
+      <h1>Adicione fotos do espaço</h1>
+      <p class="sub">Até 8 fotos. A primeira vira a capa. Se tiver iluminação, mostre também à noite.</p>
+      <label class="drop" id="drop"><input id="mF" type="file" accept="image/*" multiple><span class="ic big" data-i="camera"></span><b>Arraste as fotos aqui</b><span class="muted">ou clique para escolher do aparelho</span></label>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="step" data-step="6">
+      <h1>Revise e publique</h1>
+      <div class="review">
+        <div><div id="preview"></div><p class="edits">Editar: <button class="link small" type="button" data-goto="1">tipo</button> · <button class="link small" type="button" data-goto="2">local</button> · <button class="link small" type="button" data-goto="3">detalhes</button> · <button class="link small" type="button" data-goto="4">recursos</button> · <button class="link small" type="button" data-goto="5">fotos</button></p></div>
+        <div class="rv-side">
+          <label class="fl"><span>WhatsApp que recebe os interessados</span><input id="mW" type="tel" placeholder="(49) 99999-0000" inputmode="tel"></label>
+          <div class="costbox">
+            <div class="hc-row"><span id="cLbl">Publicar por 1 mês</span><b id="cVal">10 créditos</b></div>
+            <div class="hc-row"><span>Seu saldo</span><b id="nmBal">0</b></div>
+            <div class="hc-row tot"><span>Saldo depois</span><b id="nmAfter">0</b></div>
+          </div>
+          <button class="btn big" id="pubBtn" type="button">Publicar</button>
+          <button class="btn line big" id="draftBtn" type="button">Salvar como rascunho</button>
+        </div>
+      </div>
+    </div>
+    <p class="err" id="nmErr" role="alert"></p>
+  </form>
+  <div class="wiz-foot">
+    <div class="prog" id="prog"></div>
+    <div class="wiz-nav wrap">
+      <button class="link" type="button" id="wBack">Voltar</button>
+      <span class="muted small" id="wStep"></span>
+      <button class="btn dark" type="button" id="wNext">Avançar</button>
+    </div>
+  </div>
+</section>
+
+<!-- CRÉDITOS -->
+<section data-view="creditos">
+  <div class="wrap pad">
+    <h1 class="h1">Créditos</h1>
+    <div class="cr-top">
+      <div class="cr-bal">
+        <span class="muted">Seu saldo</span>
+        <b><i class="coin"></i><em id="cBal">0</em></b>
+        <p id="cCover" class="muted"></p>
+      </div>
+      <ol class="cr-how">
+        <li><b>+10 grátis todo mês</b><span>Caem na sua conta no dia 1º.</span></li>
+        <li><b>10 créditos por mídia ativa</b><span>Cobrados ao publicar e a cada renovação mensal.</span></li>
+        <li><b>Pausou, não paga</b><span>Mídia pausada não é renovada no mês seguinte.</span></li>
+      </ol>
+    </div>
+    <h2 class="h2">Comprar créditos</h2>
+    <div class="packs" id="packs"></div>
+    <p class="muted small">Preços de exemplo. O pagamento ainda não funciona neste protótipo.</p>
+    <h2 class="h2">Extrato</h2>
+    <div class="scroll"><table class="ledger"><thead><tr><th>Data</th><th>Movimento</th><th class="r">Créditos</th></tr></thead><tbody id="ledger"></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div><h4>Para anunciantes</h4><a href="#explorar">Explorar no mapa</a><a href="#criar-conta" data-role="anunciante">Criar conta</a><a href="#favoritos">Favoritos</a></div>
+      <div><h4>Para donos de espaço</h4><a href="#criar-conta" data-role="dono">Cadastrar meu espaço</a><a href="#creditos">Créditos e planos</a><a href="#painel">Meu painel</a></div>
+      <div><h4>Espaço Mídia</h4><p class="muted">Marketplace de mídia exterior e indoor do Oeste de Santa Catarina.</p></div>
+    </div>
+    <div class="foot-bot"><span>© Espaço Mídia · protótipo visual</span><span>Espaços, nomes e números de exemplo</span></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="m-back" data-close></div>
+  <div class="m-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="m-x" data-close aria-label="Fechar"><span class="ic" data-i="close"></span></button>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="dlCidades"></datalist>
+
+<script src="lib/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
