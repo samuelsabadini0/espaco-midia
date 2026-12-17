@@ -5,6 +5,12 @@ Donos de outdoors, telões, TVs e fachadas cadastram seus espaços. Quem quer an
 
 > Só o visual por enquanto: não há servidor nem banco de dados. O que é cadastrado fica salvo no navegador (localStorage). Espaços, nomes, números de WhatsApp e preços são de exemplo.
 
+## Site publicado
+
+https://samuelsabadini0.github.io/espaco-midia/
+
+O workflow `.github/workflows/deploy.yml` publica no GitHub Pages a cada push no `main`.
+
 ## Como rodar
 
 O site é estático (HTML, CSS e JavaScript, sem build). Ele precisa ser servido por HTTP, porque carrega o mapa dos municípios com `fetch`:
