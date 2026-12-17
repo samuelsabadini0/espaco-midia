@@ -64,7 +64,7 @@ const HL = {ilum:'Visível também à noite', digital:'Sua arte troca sem custo 
 
 /* marca: placa amarela com ponteira de mapa */
 const MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="bm-board" d="M8 6h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5h-8.5L20 35l-3.5-6H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z"/><circle class="bm-dot" cx="20" cy="17.5" r="4.5"/></svg>';
-const LOGO = MARK + '<b>espaço mídia</b>';
+const LOGO = MARK + '<b>aluga mídia</b>';
 
 /* ---------- estado (fica só neste navegador) ---------- */
 const KEY = 'espacomidia.v1';
@@ -201,7 +201,7 @@ function header(v) {
     bottom = a('explorar', 'Explorar', 'search') + a('favoritos', 'Favoritos', 'heart');
   }
   right += `<div class="menu"><button class="menubtn" id="avBtn" aria-label="Menu da conta" aria-expanded="false">${ic('menu')}<span class="av${u ? ' in' : ''}">${u ? initials : ic('user')}</span></button><div class="menu-pop" id="avPop">${menu}</div></div>`;
-  $('top').innerHTML = `<div class="wrap nav"><a class="logo" href="${u ? (u.role === 'dono' ? '#painel' : '#explorar') : '#inicio'}" aria-label="Espaço Mídia, início">${LOGO}</a><div class="nav-mid">${mid}</div><div class="nav-r">${right}</div></div><nav class="bottom-nav">${bottom}</nav>`;
+  $('top').innerHTML = `<div class="wrap nav"><a class="logo" href="${u ? (u.role === 'dono' ? '#painel' : '#explorar') : '#inicio'}" aria-label="Aluga Mídia, início">${LOGO}</a><div class="nav-mid">${mid}</div><div class="nav-r">${right}</div></div><nav class="bottom-nav">${bottom}</nav>`;
   $('miniS')?.addEventListener('submit', ev => {
     ev.preventDefault();
     F.type = $('mst').value;
@@ -364,7 +364,7 @@ let pendingRole = null, afterLogin = null;
 function side(n) {
   const el = document.querySelector(`[data-side="${n}"]`); if (el.firstChild) return;
   el.innerHTML = `<span class="as-mark">${MARK}</span>` + (n === 1
-    ? '<blockquote><p>Seu próximo cliente passa por um outdoor todo dia.</p><span>Espaço Mídia · Oeste de Santa Catarina</span></blockquote>'
+    ? '<blockquote><p>Seu próximo cliente passa por um outdoor todo dia.</p><span>Aluga Mídia · Oeste de Santa Catarina</span></blockquote>'
     : '<blockquote><p>Quem tem o espaço cadastra. Quem quer anunciar chama no WhatsApp.</p><span>Sem comissão e sem intermediário</span></blockquote>');
 }
 function loginV() { side(1); if (pendingRole) $(pendingRole === 'dono' ? 'lr1' : 'lr2').checked = true; }
@@ -531,7 +531,7 @@ function bookCard(e) {
     <div class="bk-box"><label><b>Início</b><select id="bkStart">${months.map(m => `<option>${esc(m.toLocaleDateString('pt-BR', {month:'long', year:'numeric'}))}</option>`).join('')}</select></label>
     <label><b>Período</b><select id="bkN">${mins.map(n => `<option value="${n}">${n} ${n === 1 ? 'mês' : 'meses'}</option>`).join('')}</select></label></div>
     ${act}
-    <p class="note">Você combina tudo direto com o dono. Sem taxa do Espaço Mídia.</p>
+    <p class="note">Você combina tudo direto com o dono. Sem taxa do Aluga Mídia.</p>
     <div class="bk-sum"><div><span class="muted" id="bkCalc"></span><span id="bkSub"></span></div><div class="tot"><span>Total estimado</span><span id="bkTot"></span></div></div>`;
 }
 function bookCalc(e) {
@@ -541,7 +541,7 @@ function bookCalc(e) {
   $('bkTot').textContent = brl(e.preco * n);
   const w = $('waLink');
   if (w) {
-    const msg = `Olá! Vi o espaço "${e.titulo}" no Espaço Mídia. Tenho interesse por ${n} ${n === 1 ? 'mês' : 'meses'} a partir de ${$('bkStart').value}. Está disponível?`;
+    const msg = `Olá! Vi o espaço "${e.titulo}" no Aluga Mídia. Tenho interesse por ${n} ${n === 1 ? 'mês' : 'meses'} a partir de ${$('bkStart').value}. Está disponível?`;
     w.href = `https://wa.me/55${String(e.wa || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
   }
 }

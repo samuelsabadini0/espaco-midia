@@ -1,4 +1,4 @@
-# Espaço Mídia
+# Aluga Mídia
 
 Protótipo visual de um marketplace de mídia exterior e indoor para o Oeste de Santa Catarina.
 Donos de outdoors, telões, TVs e fachadas cadastram seus espaços. Quem quer anunciar busca na lista ou no mapa e fala direto com o dono pelo WhatsApp.
