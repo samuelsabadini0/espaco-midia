@@ -27,12 +27,13 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 
 - **Símbolo:** uma placa amarela com ponteira de mapa, a mesma forma dos pinos de preço no mapa.
 - **Tipografia:** [Funnel Display](https://fonts.google.com/specimen/Funnel+Display) nos títulos, preços e marca; [Funnel Sans](https://fonts.google.com/specimen/Funnel+Sans) no texto.
-- **Cores:** amarelo placa `#FFD400` nos botões principais, tinta `#141412`, papel branco e areia `#F6F5F1` nas superfícies.
+- **Cores:** amarelo placa `#FFD400` nos botões de ação, uma escala de amarelos claros (`#FFFCEE`, `#FFF5CC`, `#FFEA8F`) para fundos e destaques, tinta `#141412`, papel branco e areia `#F6F5F1`.
+- **Formas:** botões totalmente arredondados. Sem sombras projetadas: cards e menus se separam por um fio fino.
 - **Fotos:** os espaços de exemplo não têm fotos; o espaço da foto mostra o tipo da mídia. As fotos que o dono envia no cadastro aparecem nos cards e na página do espaço.
 
 ## Telas
 
-- **Home** (`#inicio`): banner com o título e a busca, tendo ao fundo o mapa da região com os preços. A busca tem abas "Quero anunciar" e "Tenho um espaço", tipos de mídia em botões, cidade com sugestões (mostra quantos espaços há em cada uma), faixa de preço e um botão que já diz quantos espaços vai encontrar. Abaixo: fileiras de espaços e chamada para donos.
+- **Home** (`#inicio`): banner com o título e a busca, tendo ao fundo o mapa da região com os preços. A busca tem abas "Quero anunciar" e "Tenho um espaço", tipos de mídia em botões, cidade com sugestões (mostra quantos espaços há em cada uma), faixa de preço e um botão que já diz quantos espaços vai encontrar. Logo abaixo da busca, **Pesquisar no mapa** abre o Explorar com o mapa ligado e os mesmos filtros; o botão **Explorar o mapa** e um clique no próprio mapa do banner fazem o mesmo. Abaixo: fileiras de espaços e chamada para donos.
 - **Explorar** (`#explorar`): abre em lista. O botão **Mapa** liga a busca no mapa (lista e mapa lado a lado, com "Buscar ao mover o mapa"); **Lista** ou **Fechar mapa** desliga. No celular, o botão flutuante alterna entre lista e mapa.
 - **Página do espaço** (`#espaco-<id>`): fotos, recursos, localização, cálculo do período e botão de WhatsApp (só para quem está logado).
 - **Login e cadastro** (`#entrar`, `#criar-conta`): escolha entre "Tenho um espaço" e "Quero anunciar".

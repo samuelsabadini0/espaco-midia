@@ -53,6 +53,7 @@ const ICON = {
   camera:P('M3 8h4l2-3h6l2 3h4v12H3z')+'<circle cx="12" cy="13.5" r="3.5"/>',
   home:P('M3 11l9-7.5 9 7.5M5.5 9.5V20h13V9.5'),
   grid:P('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),
+  cal:P('M4 6h16v14H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5'),
   coin:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>'
 };
 const svgI = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || '') + '</svg>';
@@ -260,6 +261,7 @@ function home() {
   if (!heroMap) {
     heroMap = baseMap($('heroMap'), {zoomControl:false, maxBounds:null, minZoom:5, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false});
     pinsLayer(heroMap, allPublic, e => go('espaco-' + e.id));
+    heroMap.on('click', () => { hsClose(); hsApply(true); go('explorar'); });
   }
   setTimeout(() => {
     heroMap.invalidateSize();
@@ -344,7 +346,7 @@ $('hsTypes').addEventListener('click', ev => { const b = ev.target.closest('[dat
 document.addEventListener('mousedown', ev => { if (!ev.target.closest('.hs-dd')) hsClose(); });
 const hsApply = map => { F.type = H.type; F.max = H.max; F.recs.clear(); pendingCity = H.city; pendingMap = map; };
 $('heroSearch').addEventListener('submit', ev => { ev.preventDefault(); hsClose(); hsApply(false); go('explorar'); });
-$('hsMap').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); hsApply(true); go('explorar'); });
+document.querySelectorAll('[data-hsmap]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); hsClose(); hsApply(true); go('explorar'); }));
 [['tabAd', 'heroSearch'], ['tabOwn', 'hsOwner']].forEach(([t, p], i, all) => $(t).addEventListener('click', () => {
   all.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; });
   $('hsAlt').hidden = t === 'tabOwn';
@@ -492,7 +494,7 @@ function filters() {
       <section><h3>Tipo de mídia</h3><div class="chipset">${[{k:'', n:'Todos'}].concat(TIPOS).map(t => `<button type="button" class="chip${D.type === t.k ? ' on' : ''}" data-dt="${t.k}">${esc(t.n)}</button>`).join('')}</div></section>
       <section><h3>Preço por mês</h3><div class="chipset">${[0, 500, 1000, 1500, 2500].map(p => `<button type="button" class="chip${D.max === p ? ' on' : ''}" data-dp="${p}">${p ? 'Até ' + brl(p) : 'Qualquer preço'}</button>`).join('')}</div></section>
       <section><h3>O que o espaço oferece</h3><div class="checks">${RECURSOS.map(r => `<label><input type="checkbox" data-dr="${r.k}"${D.recs.has(r.k) ? ' checked' : ''}>${esc(r.n)}</label>`).join('')}</div></section>
-    </div><div class="m-foot"><button class="link" type="button" data-dclear>Limpar tudo</button><button class="btn dark" type="button" data-dapply>Mostrar ${plural(n, 'espaço', 'espaços')}</button></div>`;
+    </div><div class="m-foot"><button class="link" type="button" data-dclear>Limpar tudo</button><button class="btn" type="button" data-dapply>Mostrar ${plural(n, 'espaço', 'espaços')}</button></div>`;
   };
   openModal('', 'wide');
   draw();

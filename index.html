@@ -20,7 +20,7 @@
 <!-- HOME -->
 <section data-view="inicio">
   <div class="hb">
-    <div class="hb-bg" aria-hidden="true"><div id="heroMap"></div><i class="hb-fade"></i></div>
+    <div class="hb-bg" aria-hidden="true"><div id="heroMap"></div><i class="hb-fade"></i><a class="hb-mapcta" href="#explorar" data-hsmap><i><span class="ic" data-i="map"></span></i>Explorar o mapa</a></div>
     <div class="hb-in wrap">
       <p class="hb-pill"><b>Oeste de SC</b><span><span id="hCount">22</span> espaços em <span id="hCities">17</span> cidades<span class="lt">, direto com o dono</span></span></p>
       <h1>Os melhores espaços de mídia do Oeste para <em>anunciar</em></h1>
@@ -49,7 +49,7 @@
           <a class="link" href="#entrar" data-role="dono">Já tenho conta</a>
           <a class="hs-go" href="#criar-conta" data-role="dono"><span>Cadastrar meu espaço</span><i><span class="ic" data-i="arrow"></span></i></a>
         </div>
-        <p class="hs-alt" id="hsAlt">Prefere escolher pela região? <a href="#explorar" data-map="1" id="hsMap"><span class="ic" data-i="map"></span>Buscar no mapa</a></p>
+        <div class="hs-alt" id="hsAlt"><a class="hs-map" href="#explorar" data-hsmap id="hsMap"><i><span class="ic" data-i="map"></span></i><span>Pesquisar no mapa<small>Escolha os espaços pela região</small></span></a><span class="hs-or">Veja onde fica cada espaço e o preço direto no mapa</span></div>
       </div>
     </div>
   </div>
@@ -61,15 +61,15 @@
         <p class="kicker">Para donos de espaço</p>
         <h2>Seu outdoor parado pode estar no mapa hoje.</h2>
         <p>Cadastre em poucos minutos e receba interessados direto no seu WhatsApp. Toda conta ganha <b>10 créditos por mês</b>: o suficiente para manter <b>uma mídia no ar sem pagar nada</b>.</p>
-        <a class="btn dark" href="#criar-conta" data-role="dono">Cadastrar meu espaço</a>
+        <a class="btn" href="#criar-conta" data-role="dono">Cadastrar meu espaço</a>
       </div>
       <div class="host-vis">
         <div class="hv-img" id="hostImg"></div>
         <div class="host-card">
-          <h4>Seu mês no Espaço Mídia</h4>
-          <div class="hc-row"><span>Créditos grátis</span><b>+10</b></div>
-          <div class="hc-row"><span>1 mídia ativa</span><b>−10</b></div>
-          <div class="hc-row tot"><span>Você paga</span><b>R$ 0</b></div>
+          <p class="hc-k"><span class="ic" data-i="cal"></span>Seu mês no Espaço Mídia</p>
+          <div class="hc-row"><i class="hc-ic"><span class="ic" data-i="coin"></span></i><span>Créditos grátis<small>Renovam todo mês</small></span><b>+10</b></div>
+          <div class="hc-row"><i class="hc-ic"><span class="ic" data-i="outdoor"></span></i><span>1 mídia ativa<small>30 dias no mapa</small></span><b>−10</b></div>
+          <div class="hc-tot"><span>Você paga</span><em>Grátis</em><b>R$ 0</b></div>
         </div>
       </div>
     </div>
@@ -258,7 +258,7 @@
     <div class="wiz-nav wrap">
       <button class="link" type="button" id="wBack">Voltar</button>
       <span class="muted small" id="wStep"></span>
-      <button class="btn dark" type="button" id="wNext">Avançar</button>
+      <button class="btn" type="button" id="wNext">Avançar</button>
     </div>
   </div>
 </section>
