@@ -516,6 +516,21 @@ a.stat:hover{border-color:var(--ink)}
 .hb-pill b{white-space:nowrap;background:var(--y);border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .hb h1{font-size:clamp(40px,4.7vw,66px);line-height:1;letter-spacing:-.05em;max-width:11.5em;margin:22px 0 36px;text-wrap:balance}
 .hb h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--y) 58%,var(--y) 90%,transparent 90%)}
+/* ícones 3D dentro do título */
+.h1-ic{display:inline-flex;align-items:center;vertical-align:.04em;margin:0 .04em;padding:.075em .16em .075em .09em;background:var(--paper);border-radius:99px;box-shadow:inset 0 0 0 1px var(--line-2);transform:rotate(-5deg);line-height:0;white-space:nowrap}
+.t3{position:relative;display:grid;place-items:center;width:.66em;height:.66em;border-radius:.19em;margin-bottom:.05em}
+.t3+.t3{margin-left:-.1em}
+.t3:nth-child(1){transform:rotate(-6deg);z-index:3}
+.t3:nth-child(2){transform:rotate(4deg) translateY(-.02em);z-index:2}
+.t3:nth-child(3){transform:rotate(-3deg);z-index:1}
+.t3 .ic{width:.36em;height:.36em}
+.t3 .ic svg{stroke-width:1.9}
+/* volume: luz no topo, sombra interna embaixo e uma borda sólida de espessura (sem sombra projetada) */
+.t3.ty{background:linear-gradient(165deg,#FFF09A 0%,#FFD400 48%,#F2BF00 100%);color:var(--ink);box-shadow:inset 0 .035em 0 rgba(255,255,255,.85),inset 0 -.05em .02em rgba(150,110,0,.28),0 .06em 0 #C99A00}
+.t3.tk{background:linear-gradient(165deg,#4A4842 0%,#22211E 50%,#111110 100%);color:var(--y);box-shadow:inset 0 .035em 0 rgba(255,255,255,.22),inset 0 -.05em .02em rgba(0,0,0,.5),0 .06em 0 #000}
+.t3.tw{background:linear-gradient(165deg,#FFFFFF 0%,#F4F2EC 55%,#E3E0D7 100%);color:var(--ink);box-shadow:inset 0 .035em 0 #fff,inset 0 0 0 1px rgba(20,20,18,.1),inset 0 -.05em .02em rgba(20,20,18,.12),0 .06em 0 #C9C5BA}
+.h1-ic b{font:600 .34em/1 var(--fs);color:var(--mut);margin-left:.3em;letter-spacing:0}
+
 .hs{max-width:790px}
 .hs-tabs{display:flex}
 .hs-tabs button{height:50px;padding:0 22px;border:0;background:rgba(255,255,255,.66);color:var(--mut);font-size:15px;font-weight:500;cursor:pointer;position:relative}
