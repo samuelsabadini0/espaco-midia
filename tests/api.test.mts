@@ -103,7 +103,7 @@ test('anunciante: favoritos, WhatsApp só logado, métricas do dono', async () =
   r = await dono('POST', '/api/minhas', { ...MIDIA, titulo: 'Para métricas', publicar: true });
   const id = r.dados.id;
 
-  r = await anon('POST', `/api/espacos/${id}/contato`);
+  r = await anon('GET', `/api/espacos/${id}/contato`);
   assert.equal(r.status, 401, 'precisa estar logado para ver o WhatsApp');
   r = await anon('GET', `/api/espacos/${id}`);
   assert.equal(r.dados.espaco.wa, undefined, 'o WhatsApp não aparece na página pública');
@@ -112,8 +112,10 @@ test('anunciante: favoritos, WhatsApp só logado, métricas do dono', async () =
   r = await anun('POST', '/api/contas', { nome: 'Anunciante', email: 'anun@teste.com', senha: 'segredo1', wa: '49977776666', perfil: 'anunciante', favorito: id });
   assert.equal(r.dados.creditos, 0, 'anunciante não ganha créditos');
   assert.deepEqual(r.dados.favoritos, [id], 'favorito escolhido antes de criar a conta');
-  r = await anun('POST', `/api/espacos/${id}/contato`);
+  r = await anun('GET', `/api/espacos/${id}/contato`);
   assert.equal(r.dados.wa, '49988887777');
+  await anun('POST', `/api/espacos/${id}/clique`);
+  await dono('POST', `/api/espacos/${id}/clique`);
   r = await anun('DELETE', `/api/favoritos/${id}`);
   assert.deepEqual(r.dados.favoritos, []);
   r = await anun('POST', '/api/minhas', MIDIA);

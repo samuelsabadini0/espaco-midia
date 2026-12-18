@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#FFD400">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath fill=%22%23FFD400%22 d=%22M8 6h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5h-8.5L20 35l-3.5-6H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z%22/%3E%3Ccircle cx=%2220%22 cy=%2217.5%22 r=%224.5%22 fill=%22%23141412%22/%3E%3C/svg%3E">
 <title>Aluga Mídia</title>
-<meta name="claude:search" content="Protótipo de marketplace de mídia exterior: donos de outdoors, telões, TVs e fachadas cadastram seus espaços e quem quer anunciar busca no mapa e fala direto no WhatsApp. Tem home, login e cadastro, página de cada espaço, painel do proprietário com cadastro passo a passo e créditos, e busca por mapa com filtros. Identidade própria: símbolo de placa com ponteira de mapa, tipografia Funnel, amarelo nos botões. O mapa é uma busca que o usuário liga e desliga.">
+<meta name="claude:search" content="Marketplace de mídia exterior: donos de outdoors, telões, TVs e fachadas cadastram seus espaços e quem quer anunciar busca no mapa e fala direto no WhatsApp. Tem home, login e cadastro, página de cada espaço, painel do proprietário com cadastro passo a passo e créditos, e busca por mapa com filtros. Identidade própria: símbolo de placa com ponteira de mapa, tipografia Funnel, amarelo nos botões. O mapa é uma busca que o usuário liga e desliga.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="app.css?v=202612182200">
+<link rel="stylesheet" href="app.css?v=20261218a2">
 </head>
 <body>
 <header id="top"></header>
@@ -105,8 +105,6 @@
         <label class="fl"><span>Senha <a href="#entrar" id="forgot">Esqueci minha senha</a></span><input id="lp" type="password" required placeholder="Sua senha" autocomplete="current-password"></label>
       </div>
       <button class="btn big">Entrar</button>
-      <div class="or"><span>ou veja o protótipo como</span></div>
-      <div class="two-btn"><button type="button" class="btn line" data-demo="dono">Proprietário</button><button type="button" class="btn line" data-demo="anunciante">Anunciante</button></div>
     </div>
   </form>
   </div>
@@ -133,6 +131,7 @@
         <label class="fl full"><span>Senha</span><input id="sp" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="new-password"></label>
       </div>
       <button class="btn big" id="suBtn">Criar conta grátis</button>
+      <!-- PENDENTE: criar as páginas de Termos de uso e Política de privacidade (LGPD) -->
       <p class="terms">Ao criar a conta, você aceita os <a href="#criar-conta">Termos de uso</a> e a <a href="#criar-conta">Política de privacidade</a>.</p>
     </div>
   </form>
@@ -185,8 +184,8 @@
     <div class="stats">
       <a class="stat y" href="#creditos"><span>Créditos</span><b><i class="coin lg"></i><em id="kCred">0</em></b><small id="kCredSub"></small></a>
       <div class="stat"><span>Mídias ativas</span><b id="kAct">0</b><small id="kActSub"></small></div>
-      <div class="stat"><span>Visualizações no mês</span><b id="kViews">0</b><small>nos seus anúncios</small></div>
-      <div class="stat"><span>Cliques no WhatsApp</span><b id="kWa">0</b><small>interessados no mês</small></div>
+      <div class="stat"><span>Visualizações</span><b id="kViews">0</b><small>nos últimos 30 dias</small></div>
+      <div class="stat"><span>Cliques no WhatsApp</span><b id="kWa">0</b><small>nos últimos 30 dias</small></div>
     </div>
     <p class="renew" id="renew" hidden></p>
     <div class="list-head"><h2 class="h2">Seus anúncios</h2><div class="tabs sm" id="stTabs"></div></div>
@@ -285,7 +284,7 @@
     </div>
     <h2 class="h2">Comprar créditos</h2>
     <div class="packs" id="packs"></div>
-    <p class="muted small">Preços de exemplo. O pagamento ainda não funciona neste protótipo.</p>
+    <p class="muted small">Pagamento por Pix ou cartão, pelo Mercado Pago. Os créditos entram assim que o pagamento é aprovado.</p>
     <h2 class="h2">Extrato</h2>
     <div class="scroll"><table class="ledger"><thead><tr><th>Data</th><th>Movimento</th><th class="r">Créditos</th></tr></thead><tbody id="ledger"></tbody></table></div>
   </div>
@@ -299,7 +298,7 @@
       <div><h4>Para anunciantes</h4><a href="#explorar">Explorar espaços</a><a href="#explorar" data-map="1">Buscar no mapa</a><a href="#criar-conta" data-role="anunciante">Criar conta</a></div>
       <div><h4>Para donos de espaço</h4><a href="#criar-conta" data-role="dono">Cadastrar meu espaço</a><a href="#entrar" data-role="dono">Entrar no painel</a></div>
     </div>
-    <div class="foot-bot"><span>© Aluga Mídia · protótipo visual</span><span>Espaços, nomes e números de exemplo</span></div>
+    <div class="foot-bot"><span>© Aluga Mídia</span><span>Mídia exterior e indoor no Oeste de Santa Catarina</span></div>
   </div>
 </footer>
 
@@ -314,8 +313,7 @@
 <datalist id="dlCidades"></datalist>
 
 <script src="lib/leaflet.js"></script>
-<script src="data.js?v=202612182200"></script>
-<script src="app.js?v=202612182200"></script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="data.js?v=20261218a2"></script>
+<script src="app.js?v=20261218a2"></script>
 </body>
 </html>

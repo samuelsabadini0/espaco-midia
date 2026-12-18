@@ -909,3 +909,11 @@ a.stat:hover{border-color:var(--ink)}
   .renew a{margin-left:32px}
 }
 .foot a.logo{display:inline-flex;padding:0;color:var(--ink)}.foot a.logo:hover{text-decoration:none}
+
+/* ---------- estados de espera (API) ---------- */
+.btn.wait{opacity:.6;cursor:progress}
+.btn:disabled{cursor:progress}
+body.loading main{opacity:.4;transition:opacity .2s}
+.thumbs .up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--sand);color:var(--mut);font-size:13px;font-weight:600}
+.thumbs .up span{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line-2);border-top-color:var(--ink);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

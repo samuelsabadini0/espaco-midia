@@ -42,15 +42,20 @@ rota('POST', '/api/espacos/:id/visto', async r => {
   return json({ ok: true });
 });
 
-// mostra o WhatsApp do dono para quem está logado e conta o clique
-rota('POST', '/api/espacos/:id/contato', async r => {
-  const u = await exigeUsuario(r);
-  const id = idNum(r.params.id);
-  const e = await q1(`SELECT e.id, e.whatsapp, e.dono_id FROM espacos e WHERE e.id = $1 AND e.status = 'ativa'`, [id]);
+// mostra o WhatsApp do dono só para quem está logado
+rota('GET', '/api/espacos/:id/contato', async r => {
+  await exigeUsuario(r);
+  const e = await q1(`SELECT whatsapp FROM espacos WHERE id = $1 AND status = 'ativa'`, [idNum(r.params.id)]);
   if (!e) throw erro(404, 'Este espaço não está mais disponível.');
-  if (String(e.dono_id) !== String(u.id))
-    await q(`INSERT INTO metricas (espaco_id, cliques) VALUES ($1, 1) ON CONFLICT (espaco_id, dia) DO UPDATE SET cliques = metricas.cliques + 1`, [id]);
   return json({ wa: e.whatsapp });
+});
+
+// conta o clique no botão do WhatsApp (o dono clicando no próprio não conta)
+rota('POST', '/api/espacos/:id/clique', async r => {
+  const u = await exigeUsuario(r);
+  await q(`INSERT INTO metricas (espaco_id, cliques) SELECT id, 1 FROM espacos WHERE id = $1 AND status = 'ativa' AND dono_id <> $2
+           ON CONFLICT (espaco_id, dia) DO UPDATE SET cliques = metricas.cliques + 1`, [idNum(r.params.id), u.id]);
+  return json({ ok: true });
 });
 
 /* ---------- contas e sessão ---------- */
@@ -229,8 +234,8 @@ rota('POST', '/api/fotos', async r => {
   if (dados.byteLength < 100) throw erro(422, 'Arquivo de foto vazio.');
   const chave = `u${u.id}/${randomUUID()}.${TIPOS_IMG[tipo]}`;
   await fotos().set(chave, dados, { metadata: { tipo, usuario: String(u.id) } });
-  return json({ url: '/api/fotos/' + chave }, 201);
   // PENDENTE: fotos enviadas e nunca usadas num anúncio ficam guardadas; criar limpeza periódica
+  return json({ url: '/api/fotos/' + chave }, 201);
 });
 
 rota('GET', '/api/fotos/*', async r => {

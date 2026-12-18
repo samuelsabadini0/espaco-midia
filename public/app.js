@@ -74,34 +74,44 @@ const HL = {ilum:'Visível também à noite', digital:'Sua arte troca sem custo 
 const MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="bm-board" d="M8 6h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5h-8.5L20 35l-3.5-6H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z"/><circle class="bm-dot" cx="20" cy="17.5" r="4.5"/></svg>';
 const LOGO = MARK + '<b>aluga mídia</b>';
 
-/* ---------- estado (fica só neste navegador) ---------- */
-const KEY = 'espacomidia.v1';
+/* ---------- dados: vêm da API (/api, ver netlify/functions/api.mts) ---------- */
 let S = {user:null, credits:0, ledger:[], mine:[], favs:[]};
-try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
-const save = () => {
-  const data = keepFotos => JSON.stringify({...S, mine:S.mine.map(m => ({...m, fotos:keepFotos ? (m.fotos || []).filter(f => !f.startsWith('blob:')) : []}))});
-  try { localStorage.setItem(KEY, data(true)); } catch (e) { try { localStorage.setItem(KEY, data(false)); toast('As fotos são grandes demais para guardar neste navegador.'); } catch (e2) {} }
-};
-
-function seedOwner(name, email, wa, city) {
-  const at = n => dstr(addDays(today, n));
-  const e1 = ESPACOS.find(e => e.id === 'e1'), e4 = ESPACOS.find(e => e.id === 'e4');
-  S.user = {name, email, wa, city, role:'dono'};
-  S.mine = [
-    {...e1, status:'ativa', ate:iso(addDays(today, 12)), desde:iso(addDays(today, -48)), fotos:[]},
-    {...e4, status:'pausada', ate:iso(addDays(today, 20)), desde:iso(addDays(today, -40)), fotos:[]},
-    {id:'d1', tipo:'led', titulo:'Telão no posto da BR-282', cidade:'Xaxim', end:'BR-282, posto Trevo', lat:-26.9660, lng:-52.5420, preco:1400, dim:'4 × 3 m · inserção de 15 s', min:'1 mês', rec:['digital','ilum','rodovia'], dono:name, wa:'49999110001', desc:'Telão novo na loja de conveniência, de frente para a rodovia.', status:'rascunho', fotos:[]}
-  ];
-  S.credits = 30;
-  S.ledger = [
-    {d:at(-48), t:'Créditos grátis de boas-vindas', v:10},
-    {d:at(-48), t:'Publicou: ' + e1.titulo, v:-10},
-    {d:at(-40), t:'Compra: pacote de 60 créditos', v:60},
-    {d:at(-40), t:'Publicou: ' + e4.titulo, v:-10},
-    {d:at(-18), t:'Renovação: ' + e1.titulo, v:-10},
-    {d:at(-10), t:'Renovação: ' + e4.titulo, v:-10},
-    {d:at(-3), t:'Pausou: ' + e4.titulo, v:0}
-  ];
+let ESPACOS = [];
+// chamada à API: devolve o JSON ou lança um erro com a mensagem pronta para mostrar
+async function api(metodo, caminho, corpo) {
+  const op = {method:metodo, headers:{}, credentials:'same-origin'};
+  if (corpo instanceof Blob) { op.body = corpo; op.headers['content-type'] = corpo.type; }
+  else if (corpo !== undefined) { op.body = JSON.stringify(corpo); op.headers['content-type'] = 'application/json'; }
+  let r;
+  try { r = await fetch('/api' + caminho, op); }
+  catch (e) { throw Object.assign(new Error('Sem conexão. Confira sua internet e tente de novo.'), {status:0}); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 401 && S.user) { S.user = null; header(view); }
+    throw Object.assign(new Error(d.erro || 'Algo deu errado. Tente de novo.'), {status:r.status, campo:d.campo});
+  }
+  return d;
+}
+// guarda a situação da conta que a API devolve (usuário, créditos, extrato, mídias e favoritos)
+function setSit(d) {
+  if (!d || !('usuario' in d)) return;
+  S.user = d.usuario;
+  S.credits = d.creditos || 0;
+  S.ledger = (d.extrato || []).map(l => ({...l, d:dstr(fromIso(l.d))}));
+  S.mine = d.minhas || [];
+  S.favs = d.favoritos || [];
+  // as mídias ativas do dono aparecem na busca na hora
+  const meus = new Set(S.mine.map(m => m.id));
+  ESPACOS = ESPACOS.filter(e => !meus.has(e.id)).concat(S.mine.filter(m => m.status === 'ativa'));
+}
+// botão ocupado enquanto a API responde
+async function busy(btn, fn) {
+  if (btn?.disabled) return;
+  const txt = btn?.innerHTML;
+  if (btn) { btn.disabled = true; btn.classList.add('wait'); }
+  try { return await fn(); }
+  catch (e) { toast(e.message); }
+  finally { if (btn) { btn.disabled = false; btn.classList.remove('wait'); btn.innerHTML = txt; } }
 }
 
 /* ---------- fotos ---------- */
@@ -179,7 +189,7 @@ function card(e) {
   const fav = S.favs.includes(e.id);
   return `<article class="lc" data-id="${esc(e.id)}" tabindex="0" aria-label="${esc(e.titulo)}">
     <div class="ph">${cover(e)}<span class="tag">${ic(e.tipo)}${esc(tipoN(e.tipo))}</span><button class="fav${fav ? ' on' : ''}" data-fav="${esc(e.id)}" aria-label="Salvar nos favoritos">${svgI('heart')}</button></div>
-    <div class="bd"><span class="t1">${esc(e.titulo)}</span><span class="t2"><b class="cty">${ic('pin')}${esc(e.cidade)}</b> · ${esc(e.dim)}</span>
+    <div class="bd"><span class="t1">${esc(e.titulo)}</span><span class="t2"><b class="cty">${ic('pin')}${esc(e.cidade)}</b>${e.dim ? ' · ' + esc(e.dim) : ''}</span>
     <span class="pr"><b>${brl(e.preco)}</b> por mês</span></div></article>`;
 }
 
@@ -273,6 +283,8 @@ function route() {
   let v = location.hash.slice(1) || 'inicio', qs = '';
   if (v.includes('?')) { qs = v.slice(v.indexOf('?') + 1); v = v.slice(0, v.indexOf('?')); }
   if (v === 'explorar' && qs) readURL(qs);
+  if (v === 'nova-senha') { const t = new URLSearchParams(qs).get('t'); history.replaceState(null, '', '#inicio'); v = 'inicio'; if (t) setTimeout(() => newPassword(t), 0); }
+  if (v === 'creditos' && qs.includes('pagamento=')) { const st = new URLSearchParams(qs).get('pagamento'); setTimeout(() => payReturn(st), 0); }
   detId = null;
   if (v.startsWith('espaco-')) { detId = v.slice(7); v = 'espaco'; }
   if (!document.querySelector(`[data-view="${v}"]`)) v = 'inicio';
@@ -316,8 +328,7 @@ function knownCity() {
 }
 function home() {
   const all = allPublic(), near = knownCity();
-  const e1 = ESPACOS.find(e => e.id === 'e1');
-  $('hostImg').innerHTML = `<div class="hv-card">${card(e1)}</div>`;
+  $('hostImg').innerHTML = `<div class="hv-card">${card({id:'exemplo', tipo:'outdoor', titulo:'Seu outdoor aqui', cidade:'Chapecó', dim:'9 × 3 m', preco:1200, rec:[]})}</div>`;
   const cities = Object.keys(CIDADES).map(c => `<a class="cityc" href="#explorar" data-city="${esc(c)}">${ic('pin')}${esc(c)}</a>`).join('');
   $('rows').innerHTML =
     (near ? row(`Espaços em ${near.c}`, all.filter(e => e.cidade === near.c), `data-city="${esc(near.c)}"`, near.k, '<button type="button" class="link" data-trocar>Trocar cidade</button>') : '') +
@@ -482,50 +493,87 @@ function syncRole() {
 }
 document.querySelectorAll('[name=srole]').forEach(r => r.addEventListener('change', syncRole));
 let pendingFav = null;
-const ownerStart = () => { S.mine = []; S.credits = 10; S.ledger = [{d:dstr(today), t:'Créditos grátis de boas-vindas', v:10}]; };
-function enter(role, name, email, wa, city, fresh) {
-  city = cityKey(city) || city;
-  if (role === 'dono') {
-    if (fresh) { S.user = {name, email, wa, city, role}; ownerStart(); }
-    else if (S.ownerEmail !== email) seedOwner(name, email, wa, city);
-    else S.user = {name, email, wa, city, role};
-    S.ownerEmail = email;
-  } else S.user = {name, email, wa, city, role};
-  S.accounts = S.accounts || {};
-  S.accounts[norm(email)] = {name, email, wa, city, role};
-  if (pendingFav && !S.favs.includes(pendingFav)) S.favs.push(pendingFav);
-  save();
+// depois de entrar ou criar a conta: volta para onde a pessoa estava
+function enter(d, fresh) {
+  setSit(d);
   pendingRole = null;
-  toast(pendingFav ? 'Conta criada e espaço salvo nos favoritos.' : role === 'dono' ? `Olá, ${name.split(' ')[0]}! Este é o seu painel.` : `Olá, ${name.split(' ')[0]}! Agora você vê o WhatsApp dos donos.`);
+  const u = S.user, nome = u.name.split(' ')[0];
+  toast(pendingFav ? (fresh ? 'Conta criada e espaço salvo nos favoritos.' : 'Espaço salvo nos favoritos.') : u.role === 'dono' ? `Olá, ${nome}! Este é o seu painel.` : `Olá, ${nome}! Agora você vê o WhatsApp dos donos.`);
   pendingFav = null;
   if (afterLogin) { const id = afterLogin; afterLogin = null; go('espaco-' + id); return; }
-  go(role === 'dono' ? 'painel' : 'explorar');
+  go(u.role === 'dono' ? 'painel' : 'explorar');
 }
+function authErr(input, msg) {
+  const box = $(input).closest('.fl');
+  box.classList.add('bad');
+  box.insertAdjacentHTML('beforeend', `<small class="fe">${ic('close')}${msg}</small>`);
+  $(input).focus();
+}
+const clearAuthErr = form => form.querySelectorAll('.fl.bad').forEach(b => { b.classList.remove('bad'); b.querySelector('.fe')?.remove(); });
+document.querySelectorAll('#loginForm, #signupForm').forEach(f => f.addEventListener('input', ev => { const b = ev.target.closest('.fl.bad'); if (b) { b.classList.remove('bad'); b.querySelector('.fe')?.remove(); } }));
 // o login não pergunta o perfil: ele vem da conta
 $('loginForm').addEventListener('submit', ev => {
   ev.preventDefault();
-  const acc = (S.accounts || {})[norm($('le').value)];
-  const box = $('leBox'); box.querySelector('.fe')?.remove(); box.classList.remove('bad');
-  if (!acc) { box.classList.add('bad'); box.insertAdjacentHTML('beforeend', `<small class="fe">${ic('close')}Não achamos uma conta com esse e-mail. <a href="#criar-conta">Criar conta grátis</a></small>`); return; }
-  $('lp').value = '';
-  enter(acc.role, acc.name, acc.email, acc.wa, acc.city);
+  const f = ev.target;
+  clearAuthErr(f);
+  busy(f.querySelector('.btn.big'), async () => {
+    try {
+      const d = await api('POST', '/sessao', {email:$('le').value, senha:$('lp').value, favorito:pendingFav || undefined});
+      $('lp').value = '';
+      enter(d);
+    } catch (e) {
+      if (e.campo === 'email') authErr('le', `Não achamos uma conta com esse e-mail. <a href="#criar-conta">Criar conta grátis</a>`);
+      else if (e.campo === 'senha') authErr('lp', 'Senha incorreta. Confira ou use "Esqueci minha senha".');
+      else throw e;
+    }
+  });
 });
 $('signupForm').addEventListener('submit', ev => {
   ev.preventDefault();
-  $('sp').value = '';
-  enter($('sr1').checked ? 'dono' : 'anunciante', $('sn').value.trim(), $('se').value, $('sw').value, $('sc').value, true);
+  const f = ev.target;
+  clearAuthErr(f);
+  busy($('suBtn'), async () => {
+    try {
+      const d = await api('POST', '/contas', {nome:$('sn').value, email:$('se').value, senha:$('sp').value, wa:$('sw').value, cidade:cityKey($('sc').value) || $('sc').value, perfil:$('sr1').checked ? 'dono' : 'anunciante', favorito:pendingFav || undefined});
+      $('sp').value = '';
+      enter(d, true);
+    } catch (e) {
+      const campo = {nome:'sn', email:'se', wa:'sw', senha:'sp'}[e.campo];
+      if (!campo) throw e;
+      authErr(campo, esc(e.message) + (e.status === 409 ? ' <a href="#entrar">Entrar</a>' : ''));
+    }
+  });
 });
-const demo = r => enter(r, r === 'dono' ? 'Carlos Bertoldi' : 'Juliana Menegatti', r === 'dono' ? 'carlos@exemplo.com' : 'juliana@exemplo.com', '49999110001', 'Chapecó');
 // trocar de perfil mantém a mesma pessoa; a primeira vez como dono ganha os 10 créditos de boas-vindas
-function switchRole() {
-  const u = S.user, acc = (S.accounts || {})[norm(u.email)];
-  if (acc) acc.role = u.role === 'dono' ? 'anunciante' : 'dono';
-  if (u.role === 'dono') { S.user = {...u, role:'anunciante'}; save(); toast('Agora você está vendo como anunciante.'); go('explorar'); return; }
-  if (S.ownerEmail !== u.email) { ownerStart(); S.ownerEmail = u.email; }
-  S.user = {...u, role:'dono'}; save(); toast('Agora você está no painel de dono.'); go('painel');
+async function switchRole() {
+  const dono = S.user.role !== 'dono';
+  try { setSit(await api('PATCH', '/eu', {perfil:dono ? 'dono' : 'anunciante'})); }
+  catch (e) { toast(e.message); return; }
+  if (dono) { toast('Agora você está no painel de dono.'); go('painel'); }
+  else { toast('Agora você está vendo como anunciante.'); go('explorar'); }
 }
-document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => demo(b.dataset.demo)));
-$('forgot').addEventListener('click', ev => { ev.preventDefault(); toast('Enviaríamos um link para o seu e-mail (protótipo).'); });
+// esqueci a senha: manda um link por e-mail; o link abre #nova-senha?t=...
+$('forgot').addEventListener('click', ev => {
+  ev.preventDefault();
+  openModal(`<div class="m-head" id="mTitle">Esqueci minha senha</div><form class="m-pad" id="fgForm"><p>Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p><label class="fl" style="margin-top:16px"><span>E-mail</span><input id="fgE" type="email" required autocomplete="email" value="${esc($('le').value)}"></label><button class="btn big" style="margin-top:18px">Enviar link</button></form>`);
+  $('fgForm').addEventListener('submit', e2 => {
+    e2.preventDefault();
+    busy(e2.target.querySelector('.btn'), async () => {
+      const d = await api('POST', '/senha/esqueci', {email:$('fgE').value});
+      $('mBody').querySelector('.m-pad').innerHTML = `<p><b>Pronto.</b> Se existir uma conta com esse e-mail, o link chega em alguns minutos. Confira também a caixa de spam.</p>${d.enviado ? '' : '<p class="muted small" style="margin-top:10px">O envio de e-mails ainda está sendo configurado. Se o link não chegar, fale com a gente pelo WhatsApp.</p>'}<button class="btn big" type="button" data-close style="margin-top:18px">Fechar</button>`;
+    });
+  });
+});
+function newPassword(token) {
+  openModal(`<div class="m-head" id="mTitle">Crie uma nova senha</div><form class="m-pad" id="npForm"><label class="fl"><span>Nova senha</span><input id="npS" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="new-password"></label><button class="btn big" style="margin-top:18px">Salvar e entrar</button></form>`);
+  $('npForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    busy(ev.target.querySelector('.btn'), async () => {
+      const d = await api('POST', '/senha/nova', {token, senha:$('npS').value});
+      closeModal(); enter(d);
+    });
+  });
+}
 
 /* ---------- explorar: lista por padrão, mapa quando o usuário liga ---------- */
 const F = {types:new Set(), max:0, recs:new Set(), sort:'rel', bounds:true, city:'', q:'', map:false};
@@ -560,6 +608,8 @@ function activeChips() {
 // sem resultado: mostra o que existe na cidade em outros tipos e o que existe nas cidades vizinhas
 function noResults(area) {
   const pub = allPublic();
+  // site recém-aberto, ainda sem nenhum espaço publicado
+  if (!pub.length) return `<div class="empty">${ic('outdoor', 'big')}<h3>Os primeiros espaços estão chegando</h3><p>O Aluga Mídia acabou de abrir no Oeste de Santa Catarina. Tem um outdoor, telão ou fachada? Cadastre e ganhe 10 créditos para deixar o primeiro mês no ar sem pagar nada.</p><a class="btn" href="#criar-conta" data-role="dono">Cadastrar meu espaço grátis</a></div>`;
   let html = `<div class="empty">${ic('search', 'big')}`;
   if (F.q && !pub.some(e => qMatch(e, F.q)) && !F.city) {
     html += `<h3>Nada encontrado para “${esc(F.q)}”</h3><p>O Aluga Mídia tem espaços em ${Object.keys(CIDADES).length} cidades do Oeste de Santa Catarina. Confira o nome ou veja todos.</p><button class="btn" type="button" data-reset>Ver todos os espaços</button></div>`;
@@ -729,7 +779,7 @@ function bookCard(e) {
   const pretty = num.length >= 10 ? `(${num.slice(0, 2)}) ${num.slice(2, -4)}-${num.slice(-4)}` : num;
   let act;
   if (own) act = `<div class="lockbox">Este anúncio é seu. É assim que os anunciantes o veem.</div><button class="btn big" type="button" data-edit="${esc(e.id)}">Editar anúncio</button>`;
-  else if (u) act = `<a class="btn wa big" id="waLink" href="#" target="_blank" rel="noopener" data-wa>${ic('chat')}Chamar no WhatsApp</a><p class="wa-num">WhatsApp do dono: ${esc(pretty)}</p>`;
+  else if (u) act = `<a class="btn wa big" id="waLink" href="#" target="_blank" rel="noopener" data-wa>${ic('chat')}Chamar no WhatsApp</a><p class="wa-num">WhatsApp do dono: <span id="waNum">${pretty ? esc(pretty) : 'carregando…'}</span></p>`;
   else act = `<div class="lockbox">Crie sua conta grátis para ver o WhatsApp do dono.</div><button class="btn big" type="button" data-lockreg="${esc(e.id)}">Criar conta e ver contato</button><p class="center small">Já tem conta? <button class="link small" type="button" data-locklog="${esc(e.id)}">Entrar</button></p>`;
   return `<div class="pr">${brl(e.preco)} <small>por mês</small></div>
     <div class="bk-box"><label><b>Início</b><select id="bkStart">${months.map(m => `<option>${esc(m.toLocaleDateString('pt-BR', {month:'long', year:'numeric'}))}</option>`).join('')}</select></label>
@@ -749,8 +799,19 @@ function bookCalc(e) {
     w.href = `https://wa.me/55${String(e.wa || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
   }
 }
+// o WhatsApp do dono só vem da API para quem está logado
+let detWa = null, detMiss = null;
+const prettyWa = n => { n = String(n || '').replace(/\D/g, ''); return n.length >= 10 ? `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}` : n; };
 function detail() {
   const e = byId(detId);
+  detWa = null;
+  // espaço que ainda não está na lista carregada (ex.: link recebido): busca na API
+  if (!e && detMiss !== detId && /^\d+$/.test(detId || '')) {
+    const id = detId;
+    $('det').innerHTML = `<div class="empty"><h3>Carregando…</h3></div>`;
+    api('GET', '/espacos/' + id).then(d => { if (!byId(id)) ESPACOS.push(d.espaco); }).catch(() => { detMiss = id; }).finally(() => { if (detId === id) detail(); });
+    return;
+  }
   if (!e) { $('det').innerHTML = `<div class="empty">${ic('search', 'big')}<h3>Este espaço não está mais disponível</h3><p>Ele pode ter sido pausado pelo dono.</p><a class="btn" href="#explorar">Ver outros espaços</a></div>`; return; }
   const fav = S.favs.includes(e.id);
   const ph = photosOf(e);
@@ -765,7 +826,7 @@ function detail() {
     ${!ph.length ? `<div class="nophoto">${emptyPh(e, 1)}<p>${ic('camera')}<span><b>Fotos em breve</b>O dono ainda não enviou fotos deste espaço. Peça pelo WhatsApp.</span></p></div>` : ''}<div class="mosaic n${Math.min(3, tiles.length)}"${ph.length ? '' : ' hidden'}>${tiles.slice(0, 3).map((s, i) => `<div data-gal="${i}">${s}</div>`).join('')}${ph.length ? `<button class="btn line all" type="button" data-gal="0">${ic('grid')}Ver ${plural(ph.length, 'foto', 'fotos')}</button>` : ''}</div>
     <div class="d-body">
       <div class="d-main">
-        <section><h2>${esc(tipoN(e.tipo))} em ${esc(e.cidade)}</h2><div class="d-facts"><span>${esc(e.dim)}</span><span>Mínimo de ${esc(e.min)}</span>${e.rec.includes('ilum') ? '<span>Iluminado</span>' : ''}${e.rec.includes('digital') ? '<span>Digital</span>' : ''}</div></section>
+        <section><h2>${esc(tipoN(e.tipo))} em ${esc(e.cidade)}</h2><div class="d-facts">${e.dim ? `<span>${esc(e.dim)}</span>` : ''}<span>Mínimo de ${esc(e.min)}</span>${e.rec.includes('ilum') ? '<span>Iluminado</span>' : ''}${e.rec.includes('digital') ? '<span>Digital</span>' : ''}</div></section>
         <section class="d-host"><span class="av">${esc((e.dono || '?')[0])}</span><div><b>Anunciado por ${esc(e.dono)}</b><br><span class="muted small">Dono do espaço · responde pelo WhatsApp</span></div></section>
         ${has.length ? `<section class="hl3">${has.slice(0, 3).map(r => `<div>${ic(r.k)}<b>${esc(r.n)}</b><span>${esc(HL[r.k] || '')}</span></div>`).join('')}</section>` : ''}
         <section><p>${esc(e.desc)}</p></section>
@@ -784,6 +845,16 @@ function detail() {
   detMap = baseMap($('detMap'), {scrollWheelZoom:false}, m => m.setView([e.lat, e.lng], 10));
   detMap.setView([e.lat, e.lng], detMap.vector ? 10 : 14);
   L.marker([e.lat, e.lng], {icon:L.divIcon({className:'pinw', html:`<div class="pin hl">${brl(e.preco)}</div>`, iconSize:[0,0]}), keyboard:false}).addTo(detMap);
+  if (!own) {
+    fetch(`/api/espacos/${e.id}/visto`, {method:'POST', keepalive:true, credentials:'same-origin'}).catch(() => {});
+    if (u) api('GET', `/espacos/${e.id}/contato`).then(d => {
+      if (detId !== e.id) return;
+      detWa = e.wa = d.wa;
+      if ($('waNum')) $('waNum').textContent = prettyWa(d.wa);
+      bookCalc(e);
+      if ($('waLink2')) $('waLink2').href = $('waLink').href;
+    }).catch(err => { if ($('waNum')) $('waNum').textContent = err.message; });
+  } else detWa = e.wa;
 }
 function gallery(i) {
   const e = byId(detId), ph = photosOf(e);
@@ -819,9 +890,8 @@ function favs() {
 /* ---------- painel do dono ---------- */
 let stF = '';
 const actives = () => S.mine.filter(m => m.status === 'ativa').length;
-// números de exemplo que crescem com os dias no ar (mídia recém-publicada começa do zero)
-const daysOn = m => m.desde ? Math.max(0, Math.round((today - fromIso(m.desde)) / DAY)) : 30;
-const views = m => Math.round((300 + hash(m.id) % 900) * Math.min(1, daysOn(m) / 30)), clicks = m => Math.round((3 + hash(m.id + 'w') % 14) * Math.min(1, daysOn(m) / 30));
+// visualizações da página e cliques no WhatsApp dos últimos 30 dias (vêm da API)
+const views = m => m.views || 0, clicks = m => m.clicks || 0;
 // próximas renovações das mídias ativas, da mais próxima para a mais distante
 function renewals() {
   return S.mine.filter(m => m.status === 'ativa' && m.ate).map(m => ({m, d:fromIso(m.ate)})).sort((a, b) => a.d - b.d);
@@ -836,7 +906,7 @@ function renewNote() {
   if (!first) return {cls:'', html:`Próxima renovação: <b>${esc(nx.m.titulo)}</b> em <b>${dstr(nx.d)}</b>, 10 créditos. Seu saldo cobre ${in30.length > 1 ? 'as renovações' : 'a renovação'} dos próximos 30 dias.`};
   const days = Math.ceil((first.d - today) / DAY);
   const soon = days <= 7;
-  const msg = S.ledger.length <= 2 && S.mine.filter(m => m.status === 'ativa').length === 1
+  const msg = S.ledger.length <= 2 && S.mine.filter(m => m.status === 'ativa').length === 1 && S.ledger.some(l => l.t.startsWith('Créditos grátis'))
     ? `<b>${esc(first.m.titulo)}</b> fica no ar até <b>${dstr(first.d)}</b> com os créditos grátis. Para continuar depois disso, você vai precisar de 10 créditos.`
     : `Para renovar <b>${esc(first.m.titulo)}</b> em <b>${dstr(first.d)}</b> faltam ${10 - Math.max(0, left)} créditos.${soon ? ' Sem saldo, a mídia é pausada nesse dia.' : ' Dá tempo de comprar até lá.'}`;
   return {cls:soon ? ' warn' : ' info', html:msg, cta:true};
@@ -855,67 +925,81 @@ function panel() {
   $('renew').hidden = !rn;
   if (rn) { $('renew').className = 'renew' + rn.cls; $('renew').innerHTML = `${ic(rn.cls ? 'cal' : 'check')}<span>${rn.html}</span>${rn.cta ? '<a href="#creditos">Comprar créditos</a>' : ''}`; }
   const cnt = k => S.mine.filter(m => !k || m.status === k).length;
-  $('stTabs').innerHTML = [['', 'Todos'], ['ativa', 'Ativas'], ['pausada', 'Pausadas'], ['rascunho', 'Rascunhos']].map(([k, n]) => `<button type="button" class="${stF === k ? 'on' : ''}" data-stf="${k}">${n} (${cnt(k)})</button>`).join('');
+  $('stTabs').innerHTML = [['', 'Todos'], ['ativa', 'Ativas'], ['pausada', 'Pausadas'], ['rascunho', 'Rascunhos']].concat(cnt('expirada') ? [['expirada', 'Fora do ar']] : []).map(([k, n]) => `<button type="button" class="${stF === k ? 'on' : ''}" data-stf="${k}">${n} (${cnt(k)})</button>`).join('');
   const list = S.mine.filter(m => !stF || m.status === stF);
   $('myList').innerHTML = !S.mine.length
     ? `<div class="empty">${ic('outdoor', 'big')}<h3>Cadastre sua primeira mídia</h3><p>Você tem ${S.credits} créditos: dá para deixar uma mídia no ar por 30 dias sem pagar nada.</p><a class="btn" href="#nova-midia">Cadastrar mídia</a></div>`
     : !list.length ? `<p class="muted" style="padding:24px 0">Nenhuma mídia nesta lista.</p>`
     : `<div class="mine">${list.map(m => {
-      const lab = {ativa:'Ativa', pausada:'Pausada', rascunho:'Rascunho'}[m.status];
+      const lab = {ativa:'Ativa', pausada:'Pausada', rascunho:'Rascunho', expirada:'Fora do ar'}[m.status];
       const main = m.status === 'ativa'
         ? `<button class="btn line sm" data-act="pause" data-id="${esc(m.id)}">Pausar</button>`
-        : `<button class="btn sm" data-act="pub" data-id="${esc(m.id)}">${m.status === 'pausada' && isPaid(m) ? 'Reativar sem custo' : 'Publicar · 10 créditos'}</button>`;
+        : `<button class="btn sm" data-act="pub" data-id="${esc(m.id)}">${m.status === 'pausada' && isPaid(m) ? 'Reativar sem custo' : m.status === 'expirada' ? 'Voltar ao ar · 10 créditos' : 'Publicar · 10 créditos'}</button>`;
       return `<div class="mi"><div class="ph" data-act="see" data-id="${esc(m.id)}">${cover(m)}</div>
         <div><span class="st ${m.status}">${lab}</span><h3>${esc(m.titulo || 'Sem título')}</h3>
-        <div class="meta"><span>${esc(tipoN(m.tipo))} · ${esc(m.cidade)}</span><span><b>${brl(m.preco)}</b> por mês</span>${m.status === 'ativa' ? `<span>Renova em <b>${ddmm(paidUntil(m) || today)}</b></span>` : m.status === 'pausada' && isPaid(m) ? `<span>Pago até <b>${ddmm(paidUntil(m))}</b></span>` : ''}</div>${m.status === 'ativa' ? `<div class="mi-num"><span><b>${views(m).toLocaleString('pt-BR')}</b> visualizações</span><span><b>${clicks(m)}</b> cliques no WhatsApp</span></div>` : ''}</div>
+        <div class="meta"><span>${esc(tipoN(m.tipo))} · ${esc(m.cidade)}</span><span><b>${brl(m.preco)}</b> por mês</span>${m.status === 'ativa' ? `<span>Renova em <b>${ddmm(paidUntil(m) || today)}</b></span>` : m.status === 'pausada' && isPaid(m) ? `<span>Pago até <b>${ddmm(paidUntil(m))}</b></span>` : m.status === 'expirada' ? '<span>Saiu do ar por falta de créditos</span>' : ''}</div>${m.status === 'ativa' ? `<div class="mi-num"><span><b>${views(m).toLocaleString('pt-BR')}</b> visualizações</span><span><b>${clicks(m)}</b> cliques no WhatsApp</span></div>` : ''}</div>
         <div class="mi-act">${main}<button class="btn line sm" data-act="edit" data-id="${esc(m.id)}">Editar</button>${m.status === 'ativa' ? `<button class="btn line sm" data-act="see" data-id="${esc(m.id)}">Ver anúncio</button>` : `<button class="btn line sm" data-act="del" data-id="${esc(m.id)}">Excluir</button>`}</div></div>`;
     }).join('')}</div>`;
 }
 $('stTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-stf]'); if (b) { stF = b.dataset.stf; panel(); } });
-function charge(m, label) {
-  if (S.credits < 10) { needCredits(); return false; }
-  S.credits -= 10;
-  S.ledger.push({d:dstr(today), t:label + ': ' + (m.titulo || 'mídia'), v:-10});
-  m.ate = iso(addDays(today, PERIOD)); m.desde = m.desde || iso(today);
-  return true;
+// ações do painel: tudo passa pela API, que cuida dos créditos
+async function mineAct(fn, ok) {
+  try { setSit(await fn()); if (ok) toast(ok); route(); }
+  catch (e) { if (e.status === 402) needCredits(); else toast(e.message); }
 }
 function publish(m) {
-  if (m.status === 'pausada' && isPaid(m)) { m.status = 'ativa'; S.ledger.push({d:dstr(today), t:'Reativou: ' + m.titulo, v:0}); save(); toast(`Mídia reativada. Ela já estava paga até ${dstr(paidUntil(m))}.`); route(); return; }
-  if (!charge(m, 'Publicou')) return;
-  m.status = 'ativa'; save(); toast('Mídia publicada! Ela já aparece na busca.'); route();
+  const free = m.status === 'pausada' && isPaid(m);
+  mineAct(() => api('POST', `/minhas/${m.id}/publicar`), free ? `Mídia reativada. Ela já estava paga até ${dstr(paidUntil(m))}.` : `Mídia publicada! Ela fica no ar até ${dstr(addDays(today, PERIOD))}.`);
 }
 $('myList').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   const m = S.mine.find(x => x.id === b.dataset.id); if (!m) return;
   const act = b.dataset.act;
-  if (act === 'pause') ask('Pausar esta mídia?', `<b>${esc(m.titulo)}</b> sai da busca agora e não é renovada. Ela já está paga até <b>${dstr(paidUntil(m) || today)}</b>: se reativar antes disso, não paga nada. Depois dessa data, reativar custa 10 créditos.`, 'Pausar mídia', () => { m.status = 'pausada'; S.ledger.push({d:dstr(today), t:'Pausou: ' + m.titulo, v:0}); save(); toast('Mídia pausada.'); route(); });
+  if (act === 'pause') ask('Pausar esta mídia?', `<b>${esc(m.titulo)}</b> sai da busca agora e não é renovada. Ela já está paga até <b>${dstr(paidUntil(m) || today)}</b>: se reativar antes disso, não paga nada. Depois dessa data, reativar custa 10 créditos.`, 'Pausar mídia', () => mineAct(() => api('POST', `/minhas/${m.id}/pausar`), 'Mídia pausada.'));
   if (act === 'pub') {
     if (m.status === 'pausada' && isPaid(m)) return publish(m);
+    if (S.credits < 10) return needCredits();
     ask('Publicar esta mídia?', `Serão usados <b>10 créditos</b> para deixar <b>${esc(m.titulo)}</b> no ar por 30 dias, até ${dstr(addDays(today, PERIOD))}. Seu saldo é de ${S.credits} créditos.`, 'Publicar por 10 créditos', () => publish(m));
   }
   if (act === 'edit') { editId = m.id; go('nova-midia'); }
   if (act === 'see') go('espaco-' + m.id);
-  if (act === 'del') ask('Excluir esta mídia?', `<b>${esc(m.titulo || 'Rascunho')}</b> será apagada. Isso não pode ser desfeito.`, 'Excluir', () => { S.mine = S.mine.filter(x => x !== m); save(); toast('Mídia excluída.'); route(); }, true);
+  if (act === 'del') ask('Excluir esta mídia?', `<b>${esc(m.titulo || 'Rascunho')}</b> será apagada, com as fotos. Isso não pode ser desfeito.`, 'Excluir', () => mineAct(() => api('DELETE', `/minhas/${m.id}`), 'Mídia excluída.'), true);
 });
 
 /* ---------- créditos ---------- */
-// a compra mínima é de 30 créditos (cada mídia ativa usa 10 por mês). Preços em reais ainda são de exemplo.
+// a compra mínima é de 30 créditos (cada mídia ativa usa 10 a cada 30 dias). Os preços valem também em src/catalogo.mts.
 const PACKS = [{c:30, p:'49,90', best:1}, {c:60, p:'89,90'}, {c:120, p:'159,90'}];
 const packHTML = info => PACKS.map(k => `<div class="pack${k.best ? ' best' : ''}">${k.best ? '<span class="badge2">Mais escolhido</span>' : ''}<b>${k.c}</b><span>créditos · 1 mídia por ${k.c / 10} meses</span><span class="pp">R$ ${k.p}</span>${info ? '' : `<button class="btn${k.best ? '' : ' line'}" type="button" data-buy="${k.c}" data-price="${k.p}">Comprar</button>`}</div>`).join('');
 // preços antes de criar a conta: o dono quer saber quanto custa
 function pricesModal() {
-  openModal(`<div class="m-head" id="mTitle">Quanto custa anunciar seu espaço</div><div class="m-pad"><ol class="cr-how in-modal"><li><i>1</i><b>10 créditos grátis no primeiro mês</b><span>Uma mídia no ar por 30 dias sem pagar nada.</span></li><li><i>2</i><b>10 créditos por mídia, a cada 30 dias</b><span>Você compra a partir de 30 créditos.</span></li><li><i>3</i><b>Sem comissão</b><span>O que você fechar com o anunciante é todo seu.</span></li></ol><div class="packs" style="margin-top:22px">${packHTML(true)}</div><p class="muted small">Preços de exemplo.</p></div><div class="m-foot"><span></span><a class="btn" href="#criar-conta" data-role="dono" data-close>Cadastrar meu espaço grátis</a></div>`);
+  openModal(`<div class="m-head" id="mTitle">Quanto custa anunciar seu espaço</div><div class="m-pad"><ol class="cr-how in-modal"><li><i>1</i><b>10 créditos grátis no primeiro mês</b><span>Uma mídia no ar por 30 dias sem pagar nada.</span></li><li><i>2</i><b>10 créditos por mídia, a cada 30 dias</b><span>Você compra a partir de 30 créditos.</span></li><li><i>3</i><b>Sem comissão</b><span>O que você fechar com o anunciante é todo seu.</span></li></ol><div class="packs" style="margin-top:22px">${packHTML(true)}</div></div><div class="m-foot"><span></span><a class="btn" href="#criar-conta" data-role="dono" data-close>Cadastrar meu espaço grátis</a></div>`);
 }
 function needCredits() {
-  openModal(`<div class="m-head" id="mTitle">Faltam créditos</div><div class="m-pad"><p>Você tem <b>${S.credits} créditos</b> e cada mídia usa 10 a cada 30 dias. Escolha um pacote para publicar. A compra mínima é de 30 créditos.</p><div class="packs" style="margin-top:20px">${packHTML()}</div><p class="muted small">Preços de exemplo. Pagamento simulado neste protótipo.</p></div>`);
+  openModal(`<div class="m-head" id="mTitle">Faltam créditos</div><div class="m-pad"><p>Você tem <b>${S.credits} créditos</b> e cada mídia usa 10 a cada 30 dias. Escolha um pacote para publicar. A compra mínima é de 30 créditos.</p><div class="packs" style="margin-top:20px">${packHTML()}</div><p class="muted small">Pagamento por Pix ou cartão, pelo Mercado Pago.</p></div>`);
 }
 function buy(c, p) {
-  openModal(`<div class="m-head" id="mTitle">Confirmar compra</div><div class="m-pad"><div class="costbox"><div class="hc-row"><span>Pacote</span><b>${c} créditos</b></div><div class="hc-row"><span>Saldo depois</span><b>${S.credits + c} créditos</b></div><div class="hc-row tot"><span>Total</span><b>R$ ${esc(p)}</b></div></div><button class="btn big" type="button" id="payBtn" style="margin-top:18px">Pagar com Pix</button><p class="muted small center" style="margin-top:10px">Pagamento simulado: nenhum valor é cobrado.</p></div>`);
-  $('payBtn').onclick = () => {
-    S.credits += c; S.ledger.push({d:dstr(today), t:`Compra: pacote de ${c} créditos`, v:c}); save();
-    closeModal(); toast(`${c} créditos adicionados. Saldo: ${S.credits}.`);
+  openModal(`<div class="m-head" id="mTitle">Confirmar compra</div><div class="m-pad"><div class="costbox"><div class="hc-row"><span>Pacote</span><b>${c} créditos</b></div><div class="hc-row"><span>Saldo depois</span><b>${S.credits + c} créditos</b></div><div class="hc-row tot"><span>Total</span><b>R$ ${esc(p)}</b></div></div><button class="btn big" type="button" id="payBtn" style="margin-top:18px">Pagar com Pix ou cartão</button><p class="muted small center" style="margin-top:10px">Você vai para a página segura do Mercado Pago e volta para cá depois de pagar.</p></div>`);
+  $('payBtn').onclick = () => busy($('payBtn'), async () => {
+    const d = await api('POST', '/creditos/comprar', {pacote:c});
+    if (d.checkout) { location.href = d.checkout; return; }
+    // modo de teste (sem Mercado Pago configurado): os créditos entram na hora
+    setSit(d); closeModal();
+    toast(`${c} créditos adicionados${d.teste ? ' (teste, sem cobrança)' : ''}. Saldo: ${S.credits}.`);
     if (view === 'nova-midia') { header('nova-midia'); costBox(); } else route();
-  };
+  });
+}
+// volta do Mercado Pago: o aviso de pagamento pode levar alguns segundos para chegar
+async function payReturn(st) {
+  history.replaceState(null, '', '#creditos');
+  if (st !== 'aprovado') { toast(st === 'pendente' ? 'Pagamento em análise. Os créditos entram assim que ele for aprovado.' : 'O pagamento não foi concluído. Nada foi cobrado.'); return; }
+  const antes = S.credits;
+  toast('Pagamento recebido! Atualizando seu saldo…');
+  for (let i = 0; i < 6; i++) {
+    await new Promise(r => setTimeout(r, 2500));
+    try { setSit(await api('GET', '/eu')); } catch (e) { break; }
+    if (S.credits > antes) { toast(`Créditos adicionados. Saldo: ${S.credits}.`); if (view === 'creditos') credits(); header(view); return; }
+  }
+  toast('Seu pagamento foi aprovado. Se o saldo não mudou, recarregue a página em instantes.');
 }
 function credits() {
   $('cBal').textContent = S.credits;
@@ -923,7 +1007,7 @@ function credits() {
   const r = renewals();
   $('cCover').innerHTML = r.length ? `${plural(a, 'mídia ativa', 'mídias ativas')}. Próxima renovação em <b>${dstr(r[0].d)}</b>: 10 créditos.` : 'Nenhuma mídia no ar agora.';
   $('packs').innerHTML = packHTML();
-  $('ledger').innerHTML = S.ledger.slice().reverse().map(l => `<tr><td>${esc(l.d)}</td><td>${esc(l.t)}</td><td class="r ${l.v > 0 ? 'pos' : l.v < 0 ? 'neg' : ''}">${l.v > 0 ? '+' : ''}${l.v || '—'}</td></tr>`).join('');
+  $('ledger').innerHTML = S.ledger.map(l => `<tr><td>${esc(l.d)}</td><td>${esc(l.t)}</td><td class="r ${l.v > 0 ? 'pos' : l.v < 0 ? 'neg' : ''}">${l.v > 0 ? '+' : ''}${l.v || '—'}</td></tr>`).join('');
 }
 
 /* ---------- cadastro de mídia (passo a passo) ---------- */
@@ -942,7 +1026,7 @@ function newMedia(changed) {
   if (!changed) return;
   const m = editId ? S.mine.find(x => x.id === editId) : null;
   const dr = !m && draftGet();
-  M = m ? {...m, rec:[...m.rec], fotos:[...(m.fotos || [])]} : dr ? dr.M : {id:'m' + Date.now(), tipo:'', titulo:'', desc:'', dim:'', preco:'', min:'1 mês', cidade:cityKey(S.user.city) || S.user.city || '', end:'', lat:null, lng:null, rec:[], fotos:[], wa:S.user.wa || '', dono:S.user.name, status:'novo'};
+  M = m ? {...m, rec:[...m.rec], fotos:[...(m.fotos || [])]} : dr ? dr.M : {id:null, tipo:'', titulo:'', desc:'', dim:'', preco:'', min:'1 mês', cidade:cityKey(S.user.city) || S.user.city || '', end:'', lat:null, lng:null, rec:[], fotos:[], wa:S.user.wa || '', dono:S.user.name, status:'novo'};
   if (dr) setTimeout(() => toast('Continuamos de onde você parou.'), 300);
   document.querySelectorAll('[name=mtipo]').forEach(r => r.checked = r.value === M.tipo);
   $('mT').value = M.titulo; $('mD').value = M.desc; $('mDim').value = M.dim; $('mP').value = M.preco; $('mMin').value = M.min;
@@ -1036,7 +1120,7 @@ function costBox() {
   $('draftBtn').hidden = !!free;
 }
 function thumbs() {
-  $('thumbs').innerHTML = M.fotos.map((f, i) => `<div><img src="${esc(f)}" alt="Foto ${i + 1}">${i === 0 ? '<span class="cap">Capa</span>' : ''}<button type="button" data-rm="${i}" aria-label="Remover foto">${ic('close')}</button></div>`).join('');
+  $('thumbs').innerHTML = M.fotos.map((f, i) => `<div><img src="${esc(f)}" alt="Foto ${i + 1}">${i === 0 ? '<span class="cap">Capa</span>' : ''}<button type="button" data-rm="${i}" aria-label="Remover foto">${ic('close')}</button></div>`).join('') + '<div class="up"><span></span>Enviando…</div>'.repeat(sending);
 }
 $('wNext').addEventListener('click', () => { if (step === STEPS) { $('pubBtn').click(); return; } if (check(step)) setStep(step + 1); });
 $('wBack').addEventListener('click', () => {
@@ -1049,17 +1133,28 @@ $('mType').addEventListener('change', clearErrs);
 $('mediaForm').addEventListener('submit', ev => ev.preventDefault());
 $('mediaForm').addEventListener('click', ev => { const g = ev.target.closest('[data-goto]'); if (g) setStep(+g.dataset.goto); });
 $('mC').addEventListener('change', () => { const c = cityKey($('mC').value); if (c && pickMap && !M.lat) pickMap.setView(CIDADES[c], 13); });
-// fotos reduzidas (até 1280 px, JPEG) para caberem no navegador e não sumirem ao recarregar
+// fotos: reduzidas no navegador (até 1600 px, JPEG) e enviadas para o servidor (Netlify Blobs)
 const shrink = f => new Promise(res => {
   const url = URL.createObjectURL(f), im = new Image();
-  im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .72)); };
+  im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => res(b), 'image/jpeg', .8); };
   im.onerror = () => { URL.revokeObjectURL(url); res(null); };
   im.src = url;
 });
+let sending = 0;
 async function addFiles(files) {
-  const list = [...files].filter(f => f.type.startsWith('image/')).slice(0, 8 - M.fotos.length);
-  for (const f of list) { const d = await shrink(f); if (d) M.fotos.push(d); }
-  thumbs(); draftSave();
+  const list = [...files].filter(f => f.type.startsWith('image/')).slice(0, 8 - M.fotos.length - sending);
+  if (!list.length) return;
+  sending += list.length; thumbs();
+  for (const f of list) {
+    try {
+      const b = await shrink(f);
+      if (!b) throw new Error(`Não conseguimos abrir ${f.name}.`);
+      const d = await api('POST', '/fotos', b);
+      M.fotos.push(d.url);
+    } catch (e) { toast(e.message); }
+    sending--; thumbs();
+  }
+  draftSave();
 }
 $('mF').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 const drop = $('drop');
@@ -1067,26 +1162,48 @@ const drop = $('drop');
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 $('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { M.fotos.splice(+b.dataset.rm, 1); thumbs(); } });
-function commit(status) {
+// erro vindo da API: volta ao passo do campo e mostra a mensagem nele
+const FIELD = {tipo:[1, 'mType'], local:[2, 'mE'], cidade:[2, 'mC'], titulo:[3, 'mT'], preco:[3, 'mP'], whatsapp:[6, 'mW']};
+function apiErr(e) {
+  if (e.status === 402) { needCredits(); return; }
+  const f = FIELD[e.campo];
+  if (!f) { $('wErr').textContent = e.message; toast(e.message); return; }
+  setStep(f[0]); fieldErr($(f[1]), e.message); $('wErr').textContent = e.message;
+  $(f[1]).scrollIntoView({behavior:'smooth', block:'center'});
+}
+async function saveMedia(publicar) {
   readForm();
   if (!M.lat) { const c = cityKey(M.cidade); if (c) { M.lat = CIDADES[c][0] + (Math.random() - .5) * .01; M.lng = CIDADES[c][1] + (Math.random() - .5) * .01; } }
-  const rec = {...M, preco:+M.preco || 0, status};
-  const i = S.mine.findIndex(x => x.id === M.id);
-  if (i >= 0) S.mine[i] = rec; else S.mine.unshift(rec);
-  return rec;
+  const body = {...M, preco:+M.preco || 0, publicar};
+  const d = M.id ? await api('PATCH', '/minhas/' + M.id, body) : await api('POST', '/minhas', body);
+  setSit(d);
+  return d;
 }
 $('pubBtn').addEventListener('click', () => {
+  if (sending) { toast('Espere as fotos terminarem de enviar.'); return; }
   for (const n of [1, 2, 3]) if (!check(n)) { setStep(n); check(n); return; }
   if (!M.wa) { clearErrs(); fieldErr($('mW'), 'Informe o WhatsApp que recebe os interessados.'); $('wErr').textContent = 'Falta o WhatsApp.'; $('mW').scrollIntoView({behavior:'smooth', block:'center'}); return; }
   const old = editId && S.mine.find(x => x.id === editId);
-  if (old && old.status !== 'rascunho') { commit(old.status); save(); toast('Alterações salvas.'); editId = null; go('painel'); return; }
-  if (S.credits < 10) draftSave();
-  if (S.credits < 10) { needCredits(); return; }
-  const rec = commit('rascunho');
-  charge(rec, 'Publicou'); rec.status = 'ativa';
-  save(); draftClear(); editId = null; toast(`Mídia publicada! Ela fica no ar até ${dstr(addDays(today, PERIOD))}.`); go('painel');
+  const editing = old && old.status !== 'rascunho';
+  if (!editing && S.credits < 10) { draftSave(); needCredits(); return; }
+  busy($('wNext'), () => busy($('pubBtn'), async () => {
+    try { await saveMedia(!editing); }
+    catch (e) { apiErr(e); return; }
+    draftClear(); editId = null;
+    toast(editing ? 'Alterações salvas.' : `Mídia publicada! Ela fica no ar até ${dstr(addDays(today, PERIOD))}.`);
+    go('painel');
+  }));
 });
-$('draftBtn').addEventListener('click', () => { readForm(); if (!M.titulo) { setStep(3); fieldErr($('mT'), 'Dê um título para salvar o rascunho.'); return; } commit('rascunho'); save(); draftClear(); editId = null; toast('Rascunho salvo no painel.'); go('painel'); });
+$('draftBtn').addEventListener('click', () => {
+  readForm();
+  if (!M.titulo) { setStep(3); fieldErr($('mT'), 'Dê um título para salvar o rascunho.'); return; }
+  if (!M.tipo) { setStep(1); check(1); return; }
+  busy($('draftBtn'), async () => {
+    try { await saveMedia(false); }
+    catch (e) { apiErr(e); return; }
+    draftClear(); editId = null; toast('Rascunho salvo no painel.'); go('painel');
+  });
+});
 
 /* ---------- cliques gerais ---------- */
 document.addEventListener('click', ev => {
@@ -1095,12 +1212,13 @@ document.addEventListener('click', ev => {
   if (fav) {
     ev.preventDefault(); ev.stopPropagation();
     if (!S.user) { pendingRole = 'anunciante'; pendingFav = afterLogin = fav.dataset.fav; go('criar-conta'); return; }
-    const id = fav.dataset.fav;
-    S.favs = S.favs.includes(id) ? S.favs.filter(x => x !== id) : S.favs.concat(id);
-    save();
-    document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle('on', S.favs.includes(id)));
-    toast(S.favs.includes(id) ? 'Salvo nos favoritos.' : 'Removido dos favoritos.');
+    const id = fav.dataset.fav, on = !S.favs.includes(id);
+    const paint = () => document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle('on', S.favs.includes(id)));
+    S.favs = on ? S.favs.concat(id) : S.favs.filter(x => x !== id);
+    paint();
+    toast(on ? 'Salvo nos favoritos.' : 'Removido dos favoritos.');
     if (view === 'favoritos') favs();
+    api(on ? 'PUT' : 'DELETE', '/favoritos/' + id).then(d => { S.favs = d.favoritos; }).catch(e => { S.favs = on ? S.favs.filter(x => x !== id) : S.favs.concat(id); paint(); toast(e.message); if (view === 'favoritos') favs(); });
     return;
   }
   if (t.closest('[data-mcx]')) { $('mapCard').innerHTML = ''; highlight(null); return; }
@@ -1137,9 +1255,9 @@ document.addEventListener('click', ev => {
   if (t.closest('[data-trocar]')) { scrollTo({top:0, behavior:'smooth'}); setTimeout(() => { $('hq').focus(); hqOpen(); }, 250); return; }
   const by = t.closest('[data-buy]');
   if (by) { buy(+by.dataset.buy, by.dataset.price); return; }
-  if (t.closest('[data-wa]')) toast('Abrindo o WhatsApp…');
+  if (t.closest('[data-wa]')) { if (!detWa) { ev.preventDefault(); toast('Carregando o contato…'); return; } toast('Abrindo o WhatsApp…'); fetch(`/api/espacos/${detId}/clique`, {method:'POST', keepalive:true, credentials:'same-origin'}).catch(() => {}); }
   if (t.closest('#avBtn')) { const p = $('avPop'); p.classList.toggle('open'); $('avBtn').setAttribute('aria-expanded', p.classList.contains('open')); return; }
-  if (t.closest('[data-logout]')) { S.user = null; save(); toast('Você saiu da conta.'); go('inicio'); return; }
+  if (t.closest('[data-logout]')) { api('DELETE', '/sessao').catch(() => {}); setSit({usuario:null}); toast('Você saiu da conta.'); go('inicio'); return; }
   if (t.closest('[data-switch]')) { switchRole(); return; }
   $('avPop')?.classList.remove('open');
 });
@@ -1150,5 +1268,16 @@ document.addEventListener('keydown', e => {
 });
 
 hydrate(document);
-route();
+(async () => {
+  document.body.classList.add('loading');
+  try {
+    const [l, eu] = await Promise.all([api('GET', '/espacos'), api('GET', '/eu')]);
+    ESPACOS = l.espacos;
+    setSit(eu);
+  } catch (e) {
+    setTimeout(() => toast('Não conseguimos carregar os espaços agora. Tente recarregar a página.'), 200);
+  }
+  document.body.classList.remove('loading');
+  route();
+})();
 }

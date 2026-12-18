@@ -27,7 +27,8 @@ export function lerCampos(b: Linha, usuarioId: number | string) {
     if (!(lat >= AREA.latMin && lat <= AREA.latMax && lng >= AREA.lngMin && lng <= AREA.lngMax)) throw erro(422, 'O local precisa ficar no Oeste de Santa Catarina.', 'local');
   } else { lat = null; lng = null; }
   const cidade = texto(b.cidade, 60);
-  if (cidade && !(CIDADES as readonly string[]).includes(cidade)) throw erro(422, 'Escolha uma cidade da lista.', 'cidade');
+  // cidade fora da lista vale, desde que o pino esteja marcado dentro da região
+  if (cidade && !(CIDADES as readonly string[]).includes(cidade) && lat == null) throw erro(422, 'Cidade fora da lista: marque o ponto no mapa.', 'cidade');
   const wa = digitos(b.wa);
   if (wa && (wa.length < 10 || wa.length > 13)) throw erro(422, 'Informe o WhatsApp com DDD.', 'whatsapp');
   const rec = Array.isArray(b.rec) ? [...new Set(b.rec.map(String).filter((k: string) => (RECURSOS as readonly string[]).includes(k)))] : [];
