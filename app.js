@@ -390,17 +390,26 @@ $('footLogo').innerHTML = LOGO;
 
 /* ---------- login e cadastro ---------- */
 let pendingRole = null, afterLogin = null;
-function side(n) {
-  const el = document.querySelector(`[data-side="${n}"]`); if (el.firstChild) return;
-  el.innerHTML = `<span class="as-mark">${MARK}</span>` + (n === 1
-    ? '<blockquote><p>Seu próximo cliente passa por um outdoor todo dia.</p><span>Aluga Mídia · Oeste de Santa Catarina</span></blockquote>'
-    : '<blockquote><p>Quem tem o espaço cadastra. Quem quer anunciar chama no WhatsApp.</p><span>Sem comissão e sem intermediário</span></blockquote>');
+// painel comercial ao lado do formulário (muda conforme o perfil escolhido no cadastro)
+const SIDE = {
+  dono: {k:'Para donos de espaço', h:'Ganhe <em>10 créditos grátis</em> no primeiro mês', p:'Sua mídia fica 30 dias no mapa do Oeste sem você pagar nada.',
+    li:[['map', 'Seu espaço no mapa, com preço e fotos'], ['chat', 'Interessados chegam direto no seu WhatsApp'], ['coin', 'Sem comissão sobre o que você fechar']],
+    vis:`<div class="as-hc"><p class="hc-k">${ic('cal')}Seu primeiro mês</p><div class="hc-row"><i class="hc-ic">${ic('coin')}</i><span>Créditos de boas-vindas<small>Grátis no primeiro mês</small></span><b>+10</b></div><div class="hc-row"><i class="hc-ic">${ic('outdoor')}</i><span>1 mídia ativa<small>30 dias no mapa</small></span><b>−10</b></div><div class="hc-tot"><span>Você paga</span><em>Grátis</em><b>R$ 0</b></div></div>`},
+  anunciante: {k:'Para quem quer anunciar', h:'Ache o espaço certo no <em>Oeste</em> em minutos', p:'Outdoor, telão, TV indoor e fachada, com o preço à vista.',
+    li:[['pin', 'Espaços de mídia em 18 cidades da região'], ['map', 'O preço de cada espaço direto no mapa'], ['chat', 'Fale com o dono no WhatsApp, sem intermediário']]},
+  login: {k:'Aluga Mídia', h:'Seu próximo cliente passa por um outdoor <em>todo dia</em>.', p:'O marketplace de mídia exterior do Oeste de Santa Catarina.',
+    li:[['pin', 'Espaços de mídia em 18 cidades da região'], ['chat', 'Contato direto pelo WhatsApp'], ['coin', 'Sem comissão e sem intermediário']]}
+};
+const asCard = () => `<div class="as-card"><span class="as-ph">${ic('led')}</span><span class="as-b"><b>Telão LED no trevo da BR-282</b><span class="cty">${ic('pin')}Chapecó · 6 × 4 m</span><span class="as-pr"><b>R$ 2.400</b> por mês</span></span><span class="as-wa">${ic('chat')}Chamar</span></div>`;
+function side(el, kind) {
+  const d = SIDE[kind];
+  el.innerHTML = `<div class="as-in"><p class="as-k">${d.k}</p><h2>${d.h}</h2><p class="as-p">${d.p}</p><ul class="as-li">${d.li.map(([i, t]) => `<li><i>${ic(i)}</i>${t}</li>`).join('')}</ul></div><div class="as-vis">${d.vis || asCard()}</div>`;
 }
-function loginV() { side(1); if (pendingRole) $(pendingRole === 'dono' ? 'lr1' : 'lr2').checked = true; }
-function signupV() { side(2); if (pendingRole) $(pendingRole === 'dono' ? 'sr1' : 'sr2').checked = true; syncRole(); }
+function loginV() { side(document.querySelector('[data-side=login]'), 'login'); if (pendingRole) $(pendingRole === 'dono' ? 'lr1' : 'lr2').checked = true; }
+function signupV() { if (pendingRole) $(pendingRole === 'dono' ? 'sr1' : 'sr2').checked = true; syncRole(); }
 function syncRole() {
   const dono = $('sr1').checked;
-  $('gift').hidden = !dono;
+  side(document.querySelector('[data-side=signup]'), dono ? 'dono' : 'anunciante');
   $('suBtn').textContent = dono ? 'Criar conta e ganhar 10 créditos' : 'Criar conta grátis';
 }
 document.querySelectorAll('[name=srole]').forEach(r => r.addEventListener('change', syncRole));

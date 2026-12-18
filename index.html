@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="app.css?v=202612181600">
+<link rel="stylesheet" href="app.css?v=202612181700">
 </head>
 <body>
 <header id="top"></header>
@@ -93,57 +93,52 @@
 
 <!-- LOGIN -->
 <section data-view="entrar" class="authpage">
-  <div class="auth-side" data-side="1"></div>
   <div class="auth-main">
   <form id="loginForm" class="authcard">
     <h1>Entrar</h1>
-    <p class="lead">Bom ver você de novo.</p>
+    <p class="lead">Ainda não tem conta? <a href="#criar-conta">Cadastre-se grátis</a></p>
     <div class="ac-body">
       <div class="tabs" role="radiogroup" aria-label="Tipo de conta">
-        <input type="radio" name="lrole" id="lr1" value="dono" checked><label for="lr1">Tenho um espaço</label>
-        <input type="radio" name="lrole" id="lr2" value="anunciante"><label for="lr2">Quero anunciar</label>
+        <input type="radio" name="lrole" id="lr1" value="dono" checked><label for="lr1"><span class="ic" data-i="outdoor"></span>Tenho um espaço</label>
+        <input type="radio" name="lrole" id="lr2" value="anunciante"><label for="lr2"><span class="ic" data-i="search"></span>Quero anunciar</label>
       </div>
       <div class="stack-in">
-        <label class="fl"><span>E-mail</span><input id="le" type="email" required placeholder="voce@email.com"></label>
-        <label class="fl"><span>Senha</span><input id="lp" type="password" required placeholder="Sua senha"></label>
+        <label class="fl"><span>E-mail</span><input id="le" type="email" required placeholder="voce@email.com" autocomplete="email"></label>
+        <label class="fl"><span>Senha <a href="#entrar" id="forgot">Esqueci minha senha</a></span><input id="lp" type="password" required placeholder="Sua senha" autocomplete="current-password"></label>
       </div>
       <button class="btn big">Entrar</button>
-      <p class="center small"><a href="#entrar" id="forgot">Esqueci minha senha</a></p>
       <div class="or"><span>ou veja o protótipo como</span></div>
       <div class="two-btn"><button type="button" class="btn line" data-demo="dono">Proprietário</button><button type="button" class="btn line" data-demo="anunciante">Anunciante</button></div>
-      <p class="center small">Não tem conta? <a href="#criar-conta"><b>Cadastre-se grátis</b></a></p>
     </div>
   </form>
   </div>
+  <aside class="auth-side" data-side="login"></aside>
 </section>
 
 <!-- CADASTRO -->
 <section data-view="criar-conta" class="authpage">
-  <div class="auth-side" data-side="2"></div>
   <div class="auth-main">
   <form id="signupForm" class="authcard">
-    <h1>Criar conta</h1>
-    <p class="lead">Como você vai usar o Aluga Mídia?</p>
+    <h1>Crie sua conta grátis</h1>
+    <p class="lead">Já tem conta? <a href="#entrar">Entrar</a></p>
     <div class="ac-body">
-      <div class="roles">
-        <input type="radio" name="srole" id="sr1" value="dono" checked>
-        <label for="sr1"><span class="ic" data-i="outdoor"></span><b>Tenho um espaço</b><small>Quero cadastrar outdoor, telão, TV ou fachada</small></label>
-        <input type="radio" name="srole" id="sr2" value="anunciante">
-        <label for="sr2"><span class="ic" data-i="search"></span><b>Quero anunciar</b><small>Quero encontrar e alugar espaços de mídia</small></label>
+      <div class="tabs" role="radiogroup" aria-label="Como você vai usar o Aluga Mídia?">
+        <input type="radio" name="srole" id="sr1" value="dono" checked><label for="sr1"><span class="ic" data-i="outdoor"></span>Tenho um espaço</label>
+        <input type="radio" name="srole" id="sr2" value="anunciante"><label for="sr2"><span class="ic" data-i="search"></span>Quero anunciar</label>
       </div>
-      <div class="stack-in">
-        <label class="fl"><span>Nome completo</span><input id="sn" required placeholder="Seu nome"></label>
-        <label class="fl"><span>WhatsApp</span><input id="sw" type="tel" required placeholder="(49) 99999-0000" inputmode="tel"></label>
-        <label class="fl"><span>Cidade</span><input id="sc" list="dlCidades" required placeholder="Chapecó"></label>
-        <label class="fl"><span>E-mail</span><input id="se" type="email" required placeholder="voce@email.com"></label>
-        <label class="fl"><span>Senha</span><input id="sp" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres"></label>
+      <div class="grid2">
+        <label class="fl"><span>Nome completo</span><input id="sn" required placeholder="Seu nome" autocomplete="name"></label>
+        <label class="fl"><span>WhatsApp</span><input id="sw" type="tel" required placeholder="(49) 99999-0000" inputmode="tel" autocomplete="tel"></label>
+        <label class="fl"><span>Cidade</span><input id="sc" list="dlCidades" required placeholder="Sua cidade"></label>
+        <label class="fl"><span>E-mail</span><input id="se" type="email" required placeholder="voce@email.com" autocomplete="email"></label>
+        <label class="fl full"><span>Senha</span><input id="sp" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="new-password"></label>
       </div>
-      <div class="gift" id="gift"><span class="coin lg"></span><span><b>10 créditos grátis no primeiro mês</b><br><span class="muted">Uma mídia no ar por 30 dias sem pagar nada.</span></span></div>
       <button class="btn big" id="suBtn">Criar conta grátis</button>
-      <p class="center small">Já tem conta? <a href="#entrar"><b>Entrar</b></a></p>
+      <p class="terms">Ao criar a conta, você aceita os <a href="#criar-conta">Termos de uso</a> e a <a href="#criar-conta">Política de privacidade</a>.</p>
     </div>
   </form>
   </div>
+  <aside class="auth-side" data-side="signup"></aside>
 </section>
 
 <!-- EXPLORAR -->
@@ -319,8 +314,8 @@
 <datalist id="dlCidades"></datalist>
 
 <script src="lib/leaflet.js"></script>
-<script src="data.js?v=202612181600"></script>
-<script src="app.js?v=202612181600"></script>
+<script src="data.js?v=202612181700"></script>
+<script src="app.js?v=202612181700"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
