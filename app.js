@@ -178,7 +178,7 @@ function pinsLayer(map, list, onPick) {
 
 /* ---------- topo ---------- */
 function miniSearch() {
-  return `<form class="minisearch" id="miniS" role="search"><input id="msq" list="dlCidades" placeholder="Qualquer cidade" aria-label="Cidade" value="${esc(F.city || '')}" autocomplete="off"><i></i><select id="mst" aria-label="Tipo de mídia"><option value="">Qualquer tipo</option>${TIPOS.map(t => `<option value="${t.k}"${F.type === t.k ? ' selected' : ''}>${esc(t.n)}</option>`).join('')}</select><button aria-label="Buscar">${ic('search')}</button></form>`;
+  return `<form class="minisearch" id="miniS" role="search"><input id="msq" list="dlCidades" placeholder="Cidade ou rua" aria-label="Cidade, rua ou lugar" value="${esc(F.q || F.city || '')}" autocomplete="off"><i></i><select id="mst" aria-label="Tipo de mídia"><option value="">Qualquer tipo</option>${TIPOS.map(t => `<option value="${t.k}"${F.type === t.k ? ' selected' : ''}>${esc(t.n)}</option>`).join('')}</select><button aria-label="Buscar">${ic('search')}</button></form>`;
 }
 function header(v) {
   const u = S.user;
@@ -204,7 +204,8 @@ function header(v) {
   $('miniS')?.addEventListener('submit', ev => {
     ev.preventDefault();
     F.type = $('mst').value;
-    pendingCity = $('msq').value;
+    const v = $('msq').value.trim(), c = cityKey(v);
+    F.q = c ? '' : v; pendingCity = c || '';
     if (view === 'explorar') explore(); else go('explorar');
   });
 }
@@ -269,65 +270,80 @@ function home() {
 }
 
 /* ---------- busca da home ---------- */
-const H = {type:'', city:'', max:0};
+// "Onde": cidade, rua/avenida/rodovia ou nome do lugar. Sem contagens: no sistema real isso vem da API de busca.
+const H = {type:'', city:'', q:'', max:0};
 const PRICES = [0, 500, 800, 1000, 1500, 2500];
-const hsMatch = (h, skip) => allPublic().filter(e => match(e, {type:skip === 'type' ? '' : h.type, max:skip === 'max' ? 0 : h.max, recs:new Set(), city:skip === 'city' ? '' : h.city}));
+// normaliza e expande abreviações, para "av getulio" achar "Av. Getúlio Dorneles Vargas"
+const expand = s => norm(s).replace(/[.,;()"]/g, ' ').replace(/\bav\b/g, 'avenida').replace(/\br\b/g, 'rua').replace(/\bpca\b/g, 'praca').replace(/\s+/g, ' ').trim();
+const qMatch = (e, q) => { const hay = expand([e.titulo, e.end, e.cidade, e.desc].join(' ')); return expand(q).split(' ').every(t => hay.includes(t)); };
+const STREET = /^(rua|avenida|rodovia|travessa|alameda|estrada|br-\d|sc-\d|praca (?!de ))/;
+function streets() {
+  const m = new Map();
+  allPublic().forEach(e => { const st = e.end.split(',')[0].trim(); if (STREET.test(expand(st))) m.set(st + '|' + e.cidade, {st, city:e.cidade}); });
+  return [...m.values()];
+}
 function hsRender() {
-  const byType = k => hsMatch({...H, type:k}).length;
-  $('hsTypes').innerHTML = TIPOS.map(t => `<button type="button" class="hs-chip${H.type === t.k ? ' on' : ''}" data-ht="${t.k}" aria-pressed="${H.type === t.k}"${!byType(t.k) && H.type !== t.k ? ' data-zero' : ''}>${ic(t.k)}${esc(t.n)}</button>`).join('');
+  $('hsTypes').innerHTML = TIPOS.map(t => `<button type="button" class="hs-chip${H.type === t.k ? ' on' : ''}" data-ht="${t.k}" aria-pressed="${H.type === t.k}">${ic(t.k)}<span>${esc(t.n)}</span></button>`).join('');
   $('hpBtn').textContent = H.max ? brl(H.max) + ' por mês' : 'Qualquer valor';
   $('ddPrice').classList.toggle('set', !!H.max);
-  if (document.activeElement !== $('hq')) $('hq').value = H.city;
   $('hqClear').hidden = !$('hq').value;
-  $('ddCity').classList.toggle('set', !!H.city);
-  const n = hsMatch(H).length;
-  $('hsGoT').textContent = n ? `Ver ${plural(n, 'espaço', 'espaços')}` : 'Nenhum espaço';
-  $('hsGo').disabled = !n;
+  $('ddCity').classList.toggle('set', !!(H.city || H.q));
 }
 function hsClose(except) {
   [['hqList', 'hq'], ['hpList', 'hpBtn']].forEach(([l, b]) => { if (l !== except) { $(l).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } });
 }
 let hqActive = -1;
 function hqOpen() {
-  const q = norm($('hq').value);
-  const base = hsMatch(H, 'city');
-  const cnt = c => base.filter(e => e.cidade === c).length;
-  const cities = Object.keys(CIDADES).filter(c => !q || norm(c).includes(q)).sort((a, b) => cnt(b) - cnt(a) || a.localeCompare(b));
-  const opts = (q ? [] : [['', 'Todas as cidades', base.length]]).concat(cities.map(c => [c, c, cnt(c)]));
-  $('hqList').innerHTML = opts.length ? opts.map(([v, t, n], i) => `<li role="option" id="hqo${i}" data-city="${esc(v)}" aria-selected="${H.city === v}"${n ? '' : ' class="zero"'}>${v ? ic('pin') : ic('todos')}<span>${esc(t)}</span><small>${n ? plural(n, 'espaço', 'espaços') : 'nenhum'}</small></li>`).join('') : '<li class="none">Nenhuma cidade da região com esse nome</li>';
+  const raw = $('hq').value, q = expand(raw), toks = q ? q.split(' ') : [];
+  const has = s => { const h = expand(s); return toks.every(t => h.includes(t)); };
+  const opt = (kind, v, city, label, sub, icon) => ({kind, v, city, label, sub, icon});
+  const groups = [];
+  const cities = Object.keys(CIDADES).filter(c => !q || has(c)).sort((a, b) => a.localeCompare(b));
+  if (!q) groups.push(['', [opt('city', '', '', 'Todo o Oeste de SC', '', 'todos')]]);
+  if (cities.length) groups.push(['Cidades', cities.slice(0, q ? 5 : 30).map(c => opt('city', c, c, c, 'Santa Catarina', 'pin'))]);
+  if (q) {
+    const st = streets().filter(x => has(x.st + ' ' + x.city)).slice(0, 5);
+    if (st.length) groups.push(['Ruas e rodovias', st.map(x => opt('street', x.st, x.city, x.st, x.city, 'rodovia'))]);
+    const sp = allPublic().filter(e => qMatch(e, raw)).slice(0, 4);
+    if (sp.length) groups.push(['Espaços', sp.map(e => opt('space', e.id, e.cidade, e.titulo, e.cidade + ' · ' + tipoN(e.tipo), e.tipo))]);
+  }
+  let n = 0;
+  $('hqList').innerHTML = groups.length ? groups.map(([g, os]) => (g ? `<li class="grp" role="presentation">${g}</li>` : '') + os.map(o => `<li role="option" id="hqo${n++}" data-kind="${o.kind}" data-v="${esc(o.v)}" data-city="${esc(o.city)}" aria-selected="${o.kind === 'city' ? H.city === o.v && !H.q : H.q === o.v && H.city === o.city}">${ic(o.icon)}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></li>`).join('')).join('')
+    : `<li class="none">Nada encontrado. Aperte Enter para buscar por “${esc(raw)}”.</li>`;
   hqActive = -1;
   hsClose('hqList');
   $('hqList').hidden = false; $('hq').setAttribute('aria-expanded', 'true');
 }
-function hqPick(v) { H.city = v; $('hq').value = v; hsClose(); hsRender(); }
+function hqPick(li) {
+  const {kind, v, city} = li ? li.dataset : {kind:'city', v:'', city:''};
+  if (kind === 'space') { hsClose(); go('espaco-' + v); return; }
+  if (kind === 'city') { H.city = v; H.q = ''; $('hq').value = v; }
+  else { H.city = city; H.q = v; $('hq').value = v + ', ' + city; }
+  hsClose(); hsRender();
+}
+// texto digitado sem escolher sugestão: vira cidade se for o nome de uma, senão busca livre
+function hqFree() { const v = $('hq').value.trim(), c = cityKey(v); H.city = c || ''; H.q = c ? '' : v; }
 $('hq').addEventListener('focus', hqOpen);
-$('hq').addEventListener('input', () => { $('hqClear').hidden = !$('hq').value; if (!$('hq').value) H.city = ''; hqOpen(); hsRender(); });
+$('hq').addEventListener('input', () => { H.city = ''; H.q = $('hq').value.trim(); hqOpen(); hsRender(); });
 $('hq').addEventListener('keydown', ev => {
-  const items = [...$('hqList').querySelectorAll('[data-city]')];
+  const items = [...$('hqList').querySelectorAll('[role=option]')];
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
     ev.preventDefault();
     if ($('hqList').hidden) hqOpen();
     hqActive = Math.max(0, Math.min(items.length - 1, hqActive + (ev.key === 'ArrowDown' ? 1 : -1)));
     items.forEach((li, i) => li.classList.toggle('act', i === hqActive));
     if (items[hqActive]) { $('hq').setAttribute('aria-activedescendant', items[hqActive].id); items[hqActive].scrollIntoView({block:'nearest'}); }
-  } else if (ev.key === 'Enter' && !$('hqList').hidden) {
-    const it = items[hqActive] || (norm($('hq').value) && items[0]);
-    if (it) { ev.preventDefault(); hqPick(it.dataset.city); }
+  } else if (ev.key === 'Enter' && !$('hqList').hidden && items[hqActive]) {
+    ev.preventDefault(); hqPick(items[hqActive]);
   } else if (ev.key === 'Escape') { hsClose(); }
 });
-$('hq').addEventListener('blur', () => setTimeout(() => {
-  if (!$('hqList').hidden && document.activeElement !== $('hq')) hsClose();
-  const c = cityKey($('hq').value);
-  H.city = c || ($('hq').value ? H.city : '');
-  hsRender();
-}, 160));
+$('hq').addEventListener('blur', () => setTimeout(() => { if (!$('hqList').hidden && document.activeElement !== $('hq')) hsClose(); hsRender(); }, 160));
 $('hqList').addEventListener('mousedown', ev => ev.preventDefault());
-$('hqList').addEventListener('click', ev => { const li = ev.target.closest('[data-city]'); if (li) hqPick(li.dataset.city); });
-$('hqClear').addEventListener('click', () => { hqPick(''); $('hq').focus(); });
+$('hqList').addEventListener('click', ev => { const li = ev.target.closest('[role=option]'); if (li) hqPick(li); });
+$('hqClear').addEventListener('click', () => { $('hq').value = ''; hqPick(null); $('hq').focus(); });
 $('hpBtn').addEventListener('click', () => {
   if (!$('hpList').hidden) { hsClose(); return; }
-  const base = hsMatch(H, 'max');
-  $('hpList').innerHTML = PRICES.map(p => { const n = p ? base.filter(e => e.preco <= p).length : base.length; return `<li role="option" tabindex="-1" data-max="${p}" aria-selected="${H.max === p}"${n ? '' : ' class="zero"'}><span>${p ? 'Até ' + brl(p) : 'Qualquer valor'}</span><small>${n ? plural(n, 'espaço', 'espaços') : 'nenhum'}</small></li>`; }).join('');
+  $('hpList').innerHTML = PRICES.map(p => `<li role="option" tabindex="-1" data-max="${p}" aria-selected="${H.max === p}"><span>${p ? 'Até ' + brl(p) + ' por mês' : 'Qualquer valor'}</span></li>`).join('');
   hsClose('hpList');
   $('hpList').hidden = false; $('hpBtn').setAttribute('aria-expanded', 'true');
   ($('hpList').querySelector('[aria-selected=true]') || $('hpList').firstChild).focus();
@@ -341,7 +357,11 @@ $('hpList').addEventListener('keydown', ev => {
 });
 $('hsTypes').addEventListener('click', ev => { const b = ev.target.closest('[data-ht]'); if (b) { H.type = H.type === b.dataset.ht ? '' : b.dataset.ht; hsRender(); } });
 document.addEventListener('mousedown', ev => { if (!ev.target.closest('.hs-dd')) hsClose(); });
-const hsApply = map => { F.type = H.type; F.max = H.max; F.recs.clear(); pendingCity = H.city; pendingMap = map; };
+const hsApply = map => {
+  const picked = $('hq').value.trim() === (H.q ? H.q + ', ' + H.city : H.city);
+  if (!picked) hqFree();
+  F.type = H.type; F.max = H.max; F.recs.clear(); F.q = H.q; pendingCity = H.city; pendingMap = map;
+};
 $('heroSearch').addEventListener('submit', ev => { ev.preventDefault(); hsClose(); hsApply(false); go('explorar'); });
 document.querySelectorAll('[data-hsmap]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); hsClose(); hsApply(true); go('explorar'); }));
 [['tabAd', 'heroSearch'], ['tabOwn', 'hsOwner']].forEach(([t, p], i, all) => $(t).addEventListener('click', () => {
@@ -396,9 +416,9 @@ document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click'
 $('forgot').addEventListener('click', ev => { ev.preventDefault(); toast('Enviaríamos um link para o seu e-mail (protótipo).'); });
 
 /* ---------- explorar: lista por padrão, mapa quando o usuário liga ---------- */
-const F = {type:'', max:0, recs:new Set(), sort:'rel', bounds:true, city:'', map:false};
+const F = {type:'', max:0, recs:new Set(), sort:'rel', bounds:true, city:'', q:'', map:false};
 let exMap, exPins, pendingCity = null, pendingMap = null;
-const match = (e, f) => (!f.type || e.tipo === f.type) && (!f.max || e.preco <= f.max) && [...f.recs].every(r => e.rec.includes(r)) && (!f.city || e.cidade === f.city);
+const match = (e, f) => (!f.type || e.tipo === f.type) && (!f.max || e.preco <= f.max) && [...f.recs].every(r => e.rec.includes(r)) && (!f.city || e.cidade === f.city) && (!f.q || qMatch(e, f.q));
 function filtered() {
   const l = allPublic().filter(e => match(e, F));
   if (F.sort === 'pa') l.sort((a, b) => a.preco - b.preco);
@@ -409,9 +429,9 @@ function renderList() {
   let l = filtered();
   const inArea = F.map && F.bounds && exMap && exMap.getSize().x > 0;
   if (inArea) { const b = exMap.getBounds(); l = l.filter(e => b.contains([e.lat, e.lng])); }
-  const where = F.city ? 'em ' + F.city : 'no Oeste de SC';
+  const where = (F.q ? `para “${F.q}” ` : '') + (F.city ? 'em ' + F.city : F.q ? '' : 'no Oeste de SC');
   $('exCount').innerHTML = inArea ? `${plural(l.length, 'espaço', 'espaços')} nesta área<small>Mova o mapa para ver outras regiões</small>`
-    : `${plural(l.length, 'espaço', 'espaços')} ${esc(where)}<small>${F.type ? esc(tipoN(F.type)) + ' · ' : ''}contato direto com o dono${F.city ? ' · <button class="link small" type="button" data-nocity>ver todas as cidades</button>' : ''}</small>`;
+    : `${plural(l.length, 'espaço', 'espaços')} ${esc(where)}<small>${F.type ? esc(tipoN(F.type)) + ' · ' : ''}contato direto com o dono${F.q ? ' · <button class="link small" type="button" data-nocity>limpar busca</button>' : F.city ? ' · <button class="link small" type="button" data-nocity>ver todas as cidades</button>' : ''}</small>`;
   $('exGrid').innerHTML = l.length ? l.map(card).join('') : `<div class="empty">${ic('search', 'big')}<h3>Nenhum espaço encontrado</h3><p>${inArea ? 'Afaste o mapa ou tire alguns filtros para ver mais opções.' : 'Tire alguns filtros para ver mais opções.'}</p><button class="btn line" type="button" data-reset>Limpar filtros</button></div>`;
 }
 function refresh() {
@@ -425,7 +445,7 @@ function refresh() {
 function fitResults(animate) {
   if (!exMap) return;
   const l = filtered();
-  if (F.city && CIDADES[F.city]) exMap.setView(CIDADES[F.city], 12.5, {animate});
+  if (F.city && !F.q && CIDADES[F.city]) exMap.setView(CIDADES[F.city], 12.5, {animate});
   else if (l.length) exMap.fitBounds(L.latLngBounds(l.map(e => [e.lat, e.lng])).pad(.15), {maxZoom:13, animate});
   else exMap.fitBounds(OESTE, {animate});
 }
@@ -458,7 +478,7 @@ function explore() {
   if (pendingCity != null) {
     const c = cityKey(pendingCity);
     F.city = c || '';
-    if ($('msq')) $('msq').value = F.city;
+    if ($('msq')) $('msq').value = F.q || F.city;
     if (pendingCity && !c) toast('Cidade não encontrada na região.');
     pendingCity = null;
     if (F.map) setTimeout(() => fitResults(true), 0);
@@ -471,7 +491,7 @@ function highlight(id) {
   document.querySelectorAll('.pin.hl').forEach(x => x.classList.remove('hl'));
   if (id) document.querySelector(`.pin[data-pin="${CSS.escape(id)}"]`)?.classList.add('hl');
 }
-const resetF = () => { F.type = ''; F.max = 0; F.recs.clear(); F.city = ''; if ($('msq')) $('msq').value = ''; if (F.map && exMap) exMap.flyToBounds(OESTE, {duration:.6}); refresh(); };
+const resetF = () => { F.type = ''; F.max = 0; F.recs.clear(); F.city = ''; F.q = ''; if ($('msq')) $('msq').value = ''; if (F.map && exMap) exMap.flyToBounds(OESTE, {duration:.6}); refresh(); };
 $('fSort').addEventListener('change', e => { F.sort = e.target.value; renderList(); });
 $('fBounds').addEventListener('change', e => { F.bounds = e.target.checked; renderList(); });
 $('mList').addEventListener('click', () => F.map && setMap(false));
@@ -822,7 +842,7 @@ document.addEventListener('click', ev => {
   if (t.closest('[data-close]')) { closeModal(); return; }
   const cat = t.closest('[data-cat]');
   if (cat) { F.type = cat.dataset.cat; if (view === 'explorar') { refresh(); if (F.map) fitResults(true); } else { pendingMap = false; go('explorar'); } return; }
-  if (t.closest('[data-nocity]')) { F.city = ''; if ($('msq')) $('msq').value = ''; refresh(); return; }
+  if (t.closest('[data-nocity]')) { F.city = ''; F.q = ''; if ($('msq')) $('msq').value = ''; refresh(); return; }
   const g = t.closest('[data-gal]');
   if (g && view.startsWith('espaco-')) { gallery(+g.dataset.gal); return; }
   if (t.closest('[data-share]')) { navigator.clipboard?.writeText(location.href).then(() => toast('Link copiado.'), () => toast('Copie o link na barra de endereço.')); return; }
@@ -836,7 +856,7 @@ document.addEventListener('click', ev => {
   if (a) {
     pendingMap = a.dataset.map === '1';
     if (a.dataset.city || a.dataset.rec || a.dataset.max) {
-      F.type = ''; F.recs = new Set(a.dataset.rec ? [a.dataset.rec] : []); F.max = +a.dataset.max || 0;
+      F.type = ''; F.q = ''; F.recs = new Set(a.dataset.rec ? [a.dataset.rec] : []); F.max = +a.dataset.max || 0;
       pendingCity = a.dataset.city || '';
     }
     if (view === 'explorar') { ev.preventDefault(); explore(); }

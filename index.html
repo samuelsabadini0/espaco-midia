@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="app.css?v=202612172040">
+<link rel="stylesheet" href="app.css?v=202612181030">
 </head>
 <body>
 <header id="top"></header>
@@ -31,9 +31,9 @@
         <form class="hs-card" id="heroSearch" role="tabpanel" aria-labelledby="tabAd" autocomplete="off">
           <fieldset class="hs-f hs-types"><legend>Tipo de mídia</legend><div class="hs-chips" id="hsTypes"></div></fieldset>
           <div class="hs-f hs-dd" id="ddCity">
-            <label for="hq">Cidade</label>
-            <input id="hq" placeholder="Todas as cidades" role="combobox" aria-expanded="false" aria-controls="hqList" aria-autocomplete="list" spellcheck="false">
-            <button type="button" class="hs-clear" id="hqClear" aria-label="Limpar cidade" hidden><span class="ic" data-i="close"></span></button>
+            <label for="hq">Onde</label>
+            <input id="hq" placeholder="Cidade, rua ou avenida" role="combobox" aria-expanded="false" aria-controls="hqList" aria-autocomplete="list" spellcheck="false">
+            <button type="button" class="hs-clear" id="hqClear" aria-label="Limpar local" hidden><span class="ic" data-i="close"></span></button>
             <ul class="hs-pop" id="hqList" role="listbox" hidden></ul>
           </div>
           <div class="hs-f hs-dd" id="ddPrice">
@@ -41,7 +41,7 @@
             <button type="button" class="hs-val" id="hpBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="hpLbl hpBtn">Qualquer valor</button>
             <ul class="hs-pop" id="hpList" role="listbox" hidden></ul>
           </div>
-          <button class="hs-go" id="hsGo"><span id="hsGoT">Buscar espaços</span><i><span class="ic" data-i="arrow"></span></i></button>
+          <button class="hs-go" id="hsGo"><span id="hsGoT">Buscar</span><i><span class="ic" data-i="arrow"></span></i></button>
         </form>
         <div class="hs-card hs-owner" id="hsOwner" role="tabpanel" aria-labelledby="tabOwn" hidden>
           <div><b>Cadastre seu outdoor, telão ou fachada</b><span>Receba interessados direto no WhatsApp. Você ganha 10 créditos grátis no primeiro mês: uma mídia no ar sem pagar nada.</span></div>
@@ -314,8 +314,8 @@
 <datalist id="dlCidades"></datalist>
 
 <script src="lib/leaflet.js"></script>
-<script src="data.js?v=202612172040"></script>
-<script src="app.js?v=202612172040"></script>
+<script src="data.js?v=202612181030"></script>
+<script src="app.js?v=202612181030"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

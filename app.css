@@ -552,7 +552,6 @@ a.stat:hover{border-color:var(--ink)}
 .hs-chip:hover{border-color:var(--ink)}
 .hs-chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
 .hs-chip.on .ic{color:var(--y)}
-.hs-chip[data-zero]{opacity:.45}
 .hs-dd{padding:10px 16px 10px;border-radius:14px;transition:background .15s}
 .hs-dd:hover,.hs-dd:focus-within{background:var(--sand)}
 .hs-dd+.hs-dd::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:1px;background:var(--line)}
@@ -569,7 +568,10 @@ a.stat:hover{border-color:var(--ink)}
 .hs-clear .ic svg{stroke-width:2.4}
 .hs-pop{position:absolute;left:0;top:calc(100% + 10px);width:max(100%,300px);max-height:340px;overflow:auto;background:var(--paper);border-radius:16px;border:1px solid var(--line-2);padding:6px;margin:0;list-style:none;z-index:50;animation:up .16s ease}
 .hs-pop li{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;cursor:pointer;font-size:15px}
-.hs-pop li small{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.hs-pop li>span{display:flex;flex-direction:column;min-width:0}
+.hs-pop li small{color:var(--mut);font-size:12.5px;font-weight:400}
+.hs-pop .grp{cursor:default;padding:12px 12px 4px;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.hs-pop .grp:hover{background:none}
 .hs-pop li .ic{width:18px;height:18px;color:var(--mut)}
 .hs-pop li:hover,.hs-pop li.act,.hs-pop li:focus{background:var(--sand);outline:0}
 .hs-pop li[aria-selected=true]{font-weight:600}
@@ -625,8 +627,9 @@ a.stat:hover{border-color:var(--ink)}
   .hs-tabs button{flex:1;padding:0 10px}
   .hs-card{grid-template-columns:1fr;border-radius:0 0 20px 20px;padding:8px}
   .hs-types{padding:10px 8px 14px}
-  .hs-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -8px;padding:0 8px 2px;scrollbar-width:none}
-  .hs-chips::-webkit-scrollbar{display:none}
+  .hs-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .hs-chip{flex-direction:column;justify-content:center;gap:5px;height:auto;min-height:64px;padding:9px 4px;border-radius:14px;font-size:12.5px;white-space:normal;text-align:center;line-height:1.15}
+  .hs-chip .ic{width:20px;height:20px}
   .hs-dd{padding:12px 12px}
   .hs-dd+.hs-dd::before{left:12px;right:12px;top:-1px;bottom:auto;width:auto;height:1px}
   .hs-go{margin:8px 0 0}
