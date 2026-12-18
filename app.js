@@ -123,7 +123,7 @@ function card(e) {
   const fav = S.favs.includes(e.id);
   return `<article class="lc" data-id="${esc(e.id)}" tabindex="0" aria-label="${esc(e.titulo)}">
     <div class="ph">${cover(e)}<span class="tag">${ic(e.tipo)}${esc(tipoN(e.tipo))}</span><button class="fav${fav ? ' on' : ''}" data-fav="${esc(e.id)}" aria-label="Salvar nos favoritos">${svgI('heart')}</button></div>
-    <div class="bd"><span class="t1">${esc(e.titulo)}</span><span class="t2">${esc(e.cidade)} · ${esc(e.dim)}</span>
+    <div class="bd"><span class="t1">${esc(e.titulo)}</span><span class="t2"><b class="cty">${ic('pin')}${esc(e.cidade)}</b> · ${esc(e.dim)}</span>
     <span class="pr"><b>${brl(e.preco)}</b> por mês</span></div></article>`;
 }
 
