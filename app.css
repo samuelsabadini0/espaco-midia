@@ -235,7 +235,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .grid2 .full{grid-column:1/-1}
 .terms{font-size:13px;color:var(--mut);text-align:center;line-height:1.5;margin:-4px 0 0}
 .terms a{color:var(--ink-2)}
-.auth-side{margin:16px 16px 16px 0;border-radius:28px;background:var(--y);padding:48px 52px;display:flex;flex-direction:column;justify-content:center;gap:40px;overflow:hidden;position:relative}
+.auth-side{order:-1;margin:16px 0 16px 16px;border-radius:28px;background:var(--y);padding:48px 52px;display:flex;flex-direction:column;justify-content:center;gap:40px;overflow:hidden;position:relative}
 .as-k{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--y-d);margin:0 0 14px}
 .auth-side h2{font:700 40px/1.06 var(--fd);letter-spacing:-.045em;max-width:13em;margin:0}
 .auth-side h2 em{font-style:normal;background:var(--paper);padding:0 .16em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -762,7 +762,7 @@ a.stat:hover{border-color:var(--ink)}
   .ex-body.map-on .mapbox{border-radius:0;border:0}
   .authpage.on{grid-template-columns:1fr;height:auto;min-height:0}
   .auth-main{padding:28px 20px 8px}
-  .auth-side{margin:8px 12px 24px;padding:28px 22px;gap:22px}
+  .auth-side{order:0;margin:8px 12px 24px;padding:28px 22px;gap:22px}
   .auth-side h2{font-size:28px}
   .as-li{margin-top:18px}
   .as-vis{display:none}
