@@ -241,19 +241,32 @@ const go = h => { if (location.hash === '#' + h) route(); else location.hash = h
 /* ---------- home ---------- */
 let heroMap;
 const catBtns = sel => `<button type="button" class="cat${!sel ? ' on' : ''}" data-cat="">${ic('todos')}Todos</button>` + TIPOS.map(t => `<button type="button" class="cat${sel === t.k ? ' on' : ''}" data-cat="${t.k}">${ic(t.k)}${esc(t.n)}</button>`).join('');
-function row(title, list, attrs) {
+function row(title, list, attrs, kick, extra) {
   if (!list.length) return '';
-  return `<section class="row"><div class="row-h"><h2>${esc(title)}</h2><a href="#explorar" ${attrs}>Ver todos${ic('arrow')}</a></div><div class="track">${list.slice(0, 4).map(card).join('')}</div></section>`;
+  return `<section class="row"><div class="row-h"><div>${kick ? `<p class="row-k">${kick}</p>` : ''}<h2>${esc(title)}</h2></div><div class="row-a">${extra || ''}<a href="#explorar" ${attrs}>Ver todos${ic('arrow')}</a></div></div><div class="track">${list.slice(0, 4).map(card).join('')}</div></section>`;
+}
+// cidade conhecida: a do cadastro ou a última buscada. Sem isso, a home mostra o Oeste inteiro.
+// No sistema real, a primeira visita também pode usar a cidade aproximada pelo IP (sem pedir permissão).
+const CITY_KEY = 'espacomidia.cidade';
+const lastCity = () => { try { return localStorage.getItem(CITY_KEY) || ''; } catch (e) { return ''; } };
+const keepCity = c => { if (c && CIDADES[c]) try { localStorage.setItem(CITY_KEY, c); } catch (e) {} };
+function knownCity() {
+  if (S.user?.city && CIDADES[S.user.city]) return {c:S.user.city, k:'Na sua cidade'};
+  const c = lastCity();
+  return CIDADES[c] ? {c, k:'Sua última busca'} : null;
 }
 function home() {
-  const all = allPublic();
+  const all = allPublic(), near = knownCity();
   const e1 = ESPACOS.find(e => e.id === 'e1');
   $('hostImg').innerHTML = `<div class="hv-card">${card(e1)}</div>`;
+  const cities = Object.keys(CIDADES).map(c => `<a class="cityc" href="#explorar" data-city="${esc(c)}">${ic('pin')}${esc(c)}</a>`).join('');
   $('rows').innerHTML =
-    row('Em alta em Chapecó', all.filter(e => e.cidade === 'Chapecó'), 'data-city="Chapecó"') +
-    row('Telões e TVs', all.filter(e => e.tipo === 'led' || e.tipo === 'tv'), 'data-rec="digital"') +
-    row('À beira de rodovia', all.filter(e => e.rec.includes('rodovia')), 'data-rec="rodovia"') +
-    row('Até R$ 700 por mês', all.filter(e => e.preco <= 700).sort((a, b) => a.preco - b.preco), 'data-max="700"');
+    (near ? row(`Espaços em ${near.c}`, all.filter(e => e.cidade === near.c), `data-city="${esc(near.c)}"`, near.k, '<button type="button" class="link" data-trocar>Trocar cidade</button>') : '') +
+    `<section class="row"><div class="row-h"><div><p class="row-k">Oeste de Santa Catarina</p><h2>Explore por cidade</h2></div></div><div class="cities">${cities}</div></section>` +
+    row('Outdoors pelo Oeste', all.filter(e => e.tipo === 'outdoor'), 'data-type="outdoor"', 'Outdoor') +
+    row('Telões e TVs', all.filter(e => e.tipo === 'led' || e.tipo === 'tv'), 'data-rec="digital"', 'Mídia digital') +
+    row('Fachadas, front-lights e muros', all.filter(e => ['frontlight', 'empena', 'outro'].includes(e.tipo)), 'data-all="1"', 'No ponto de venda') +
+    row('À beira de rodovia', all.filter(e => e.rec.includes('rodovia')), 'data-rec="rodovia"', 'Para quem passa de carro');
   hsRender();
   // fundo do banner: o mapa da região com os preços (só para ver; a busca no mapa fica no Explorar)
   if (!heroMap) {
@@ -477,7 +490,7 @@ function pick(e) {
 function explore() {
   if (pendingCity != null) {
     const c = cityKey(pendingCity);
-    F.city = c || '';
+    F.city = c || ''; keepCity(F.city);
     if ($('msq')) $('msq').value = F.q || F.city;
     if (pendingCity && !c) toast('Cidade não encontrada na região.');
     pendingCity = null;
@@ -855,13 +868,14 @@ document.addEventListener('click', ev => {
   const a = t.closest('a[href="#explorar"]');
   if (a) {
     pendingMap = a.dataset.map === '1';
-    if (a.dataset.city || a.dataset.rec || a.dataset.max) {
-      F.type = ''; F.q = ''; F.recs = new Set(a.dataset.rec ? [a.dataset.rec] : []); F.max = +a.dataset.max || 0;
+    if (a.dataset.city || a.dataset.rec || a.dataset.max || a.dataset.type || a.dataset.all) {
+      F.type = a.dataset.type || ''; F.q = ''; F.recs = new Set(a.dataset.rec ? [a.dataset.rec] : []); F.max = +a.dataset.max || 0;
       pendingCity = a.dataset.city || '';
     }
     if (view === 'explorar') { ev.preventDefault(); explore(); }
   }
   if (t.closest('[data-reset]')) resetF();
+  if (t.closest('[data-trocar]')) { scrollTo({top:0, behavior:'smooth'}); setTimeout(() => { $('hq').focus(); hqOpen(); }, 250); return; }
   const by = t.closest('[data-buy]');
   if (by) { buy(+by.dataset.buy, by.dataset.price); return; }
   if (t.closest('[data-wa]')) toast('Abrindo o WhatsApp…');
