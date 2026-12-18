@@ -1,0 +1,27 @@
+{
+  "name": "aluga-midia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "local": "node scripts/servidor-local.mts",
+    "local:teste": "node scripts/servidor-local.mts --memoria",
+    "db:migrate": "netlify database migrations apply",
+    "check": "tsc -p .",
+    "test": "node --test tests/*.test.mts"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/database": "^2.0.6",
+    "@netlify/functions": "^7.1.1"
+  },
+  "devDependencies": {
+    "@netlify/database-dev": "^1.0.2",
+    "@types/node": "^26.6.12",
+    "netlify-cli": "^27.31.0",
+    "typescript": "^5.9.3"
+  }
+}
