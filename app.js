@@ -710,10 +710,11 @@ $('myList').addEventListener('click', ev => {
 });
 
 /* ---------- créditos ---------- */
-const PACKS = [{c:10, p:'19,90'}, {c:30, p:'49,90', best:1}, {c:60, p:'89,90'}, {c:120, p:'159,90'}];
-const packHTML = () => PACKS.map(k => `<div class="pack${k.best ? ' best' : ''}">${k.best ? '<span class="badge2">Mais escolhido</span>' : ''}<b>${k.c}</b><span>créditos · ${k.c / 10} ${k.c === 10 ? 'mês' : 'meses'} de mídia</span><span class="pp">R$ ${k.p}</span><button class="btn${k.best ? '' : ' line'}" type="button" data-buy="${k.c}" data-price="${k.p}">Comprar</button></div>`).join('');
+// a compra mínima é de 30 créditos (cada mídia ativa usa 10 por mês). Preços em reais ainda são de exemplo.
+const PACKS = [{c:30, p:'49,90', best:1}, {c:60, p:'89,90'}, {c:120, p:'159,90'}];
+const packHTML = () => PACKS.map(k => `<div class="pack${k.best ? ' best' : ''}">${k.best ? '<span class="badge2">Mais escolhido</span>' : ''}<b>${k.c}</b><span>créditos · ${k.c / 10} meses de mídia</span><span class="pp">R$ ${k.p}</span><button class="btn${k.best ? '' : ' line'}" type="button" data-buy="${k.c}" data-price="${k.p}">Comprar</button></div>`).join('');
 function needCredits() {
-  openModal(`<div class="m-head" id="mTitle">Faltam créditos</div><div class="m-pad"><p>Você tem <b>${S.credits} créditos</b> e cada mídia ativa usa 10 por mês. Escolha um pacote para publicar.</p><div class="packs" style="grid-template-columns:1fr 1fr;margin-top:20px">${packHTML()}</div><p class="muted small">Preços de exemplo. Pagamento simulado neste protótipo.</p></div>`);
+  openModal(`<div class="m-head" id="mTitle">Faltam créditos</div><div class="m-pad"><p>Você tem <b>${S.credits} créditos</b> e cada mídia ativa usa 10 por mês. Escolha um pacote para publicar. A compra mínima é de 30 créditos.</p><div class="packs" style="margin-top:20px">${packHTML()}</div><p class="muted small">Preços de exemplo. Pagamento simulado neste protótipo.</p></div>`);
 }
 function buy(c, p) {
   openModal(`<div class="m-head" id="mTitle">Confirmar compra</div><div class="m-pad"><div class="costbox"><div class="hc-row"><span>Pacote</span><b>${c} créditos</b></div><div class="hc-row"><span>Saldo depois</span><b>${S.credits + c} créditos</b></div><div class="hc-row tot"><span>Total</span><b>R$ ${esc(p)}</b></div></div><button class="btn big" type="button" id="payBtn" style="margin-top:18px">Pagar com Pix</button><p class="muted small center" style="margin-top:10px">Pagamento simulado: nenhum valor é cobrado.</p></div>`);

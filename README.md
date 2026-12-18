@@ -40,7 +40,7 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 - **Login e cadastro** (`#entrar`, `#criar-conta`): tela que cabe inteira no monitor. À direita, o formulário enxuto: escolha entre "Tenho um espaço" e "Quero anunciar" e campos em duas colunas. À esquerda, um painel amarelo com a mensagem comercial, que muda conforme o perfil: para donos, os 10 créditos grátis no primeiro mês; para anunciantes, as vantagens de buscar no Aluga Mídia. No celular, o painel fica abaixo do formulário.
 - **Painel do proprietário** (`#painel`): créditos, métricas e lista de anúncios (ativa, pausada, rascunho).
 - **Cadastrar mídia** (`#nova-midia`): passo a passo com tipo, local no mapa, detalhes, recursos, fotos e revisão.
-- **Créditos** (`#creditos`): saldo, pacotes (pagamento simulado) e extrato.
+- **Créditos** (`#creditos`): saldo, pacotes (pagamento simulado) e extrato. Cada mídia ativa usa 10 créditos por mês e a compra mínima é de 30 créditos (pacotes de 30, 60 e 120). Os preços em reais dos pacotes ainda são de exemplo.
 - **Favoritos** (`#favoritos`).
 
 ## Modelo de créditos (freemium)
