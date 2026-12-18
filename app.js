@@ -17,6 +17,7 @@ const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 /* ---------- ícones (traço 1.6, cantos arredondados) ---------- */
 const P = d => `<path d="${d}"/>`;
 const ICON = {
+  chev:P('M7 10l5 5 5-5'),
   todos:P('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),
   outdoor:P('M3 5h18v9H3zM8 14v7M16 14v7M6 21h4M14 21h4'),
   led:P('M3 4h18v12H3zM12 16v5M8 21h8')+'<circle cx="7.5" cy="8" r=".6"/><circle cx="10.5" cy="8" r=".6"/><circle cx="7.5" cy="11.5" r=".6"/><circle cx="10.5" cy="11.5" r=".6"/>'+P('M14 9.5h3.5M14 12h2'),
@@ -186,20 +187,23 @@ function header(v) {
   const search = ['explorar', 'espaco', 'favoritos'].includes(v) && u?.role !== 'dono';
   let mid = search ? miniSearch() : '', right = '', menu, bottom;
   const initials = u ? esc(u.name.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase()) : '';
+  const first = u ? esc(u.name.split(' ')[0]) : '';
   if (!u) {
-    right = `<a class="ghost-link wide" href="#criar-conta" data-role="dono">Anuncie seu espaço</a>`;
-    menu = `<a class="b" href="#entrar">Entrar</a><a href="#criar-conta">Criar conta</a><hr><a href="#criar-conta" data-role="dono">Anuncie seu espaço</a><a href="#explorar">Explorar espaços</a>`;
+    // padrão de marketplace: links à esquerda do centro, "Entrar" e "Criar conta" bem visíveis à direita
+    if (!search) mid = `<nav class="toplinks"><a href="#explorar" data-all="1">Explorar espaços</a><a href="#explorar" data-map="1">Ver no mapa</a><a href="#inicio" data-howto>Como funciona</a></nav>`;
+    right = `<a class="own-link wide" href="#criar-conta" data-role="dono">${ic('plus')}Anuncie seu espaço</a><span class="nav-sep wide"></span><a class="nb nb-line" href="#entrar">Entrar</a><a class="nb nb-ink wide" href="#criar-conta">Criar conta</a>`;
     bottom = a('inicio', 'Início', 'home') + a('explorar', 'Explorar', 'search') + a('entrar', 'Entrar', 'user');
   } else if (u.role === 'dono') {
     mid = `<nav class="tablinks">${a('painel', 'Painel')}${a('nova-midia', 'Cadastrar mídia')}${a('creditos', 'Créditos')}</nav>`;
-    right = `<a class="cred-chip" href="#creditos" title="Saldo de créditos"><i class="coin"></i>${S.credits}<span class="lt"> créditos</span></a><a class="ghost-link wide" href="#explorar">Ver anúncios</a>`;
+    right = `<a class="cred-chip" href="#creditos" title="Saldo de créditos"><i class="coin"></i>${S.credits}<span class="lt"> créditos</span></a>`;
     menu = `<p class="who"><b>${esc(u.name)}</b><br><span class="muted">Dono de espaço</span></p><hr><a href="#painel">Painel</a><a href="#nova-midia">Cadastrar mídia</a><a href="#creditos">Créditos</a><a href="#explorar">Ver anúncios</a><hr><button type="button" data-switch>Ver como anunciante</button><button type="button" data-logout>Sair</button>`;
     bottom = a('painel', 'Painel', 'grid') + a('nova-midia', 'Cadastrar', 'plus') + a('creditos', 'Créditos', 'coin') + a('explorar', 'Anúncios', 'search');
   } else {
+    if (!search) mid = `<nav class="toplinks"><a href="#explorar" data-all="1">Explorar espaços</a><a href="#explorar" data-map="1">Ver no mapa</a><a href="#favoritos">Favoritos${S.favs.length ? ' (' + S.favs.length + ')' : ''}</a></nav>`;
     menu = `<p class="who"><b>${esc(u.name)}</b><br><span class="muted">Anunciante</span></p><hr><a href="#explorar">Explorar espaços</a><a href="#favoritos">Favoritos${S.favs.length ? ' (' + S.favs.length + ')' : ''}</a><hr><button type="button" data-switch>Ver como dono de espaço</button><button type="button" data-logout>Sair</button>`;
     bottom = a('explorar', 'Explorar', 'search') + a('favoritos', 'Favoritos', 'heart');
   }
-  right += `<div class="menu"><button class="menubtn" id="avBtn" aria-label="Menu da conta" aria-expanded="false">${ic('menu')}<span class="av${u ? ' in' : ''}">${u ? initials : ic('user')}</span></button><div class="menu-pop" id="avPop">${menu}</div></div>`;
+  if (u) right += `<div class="menu"><button class="acct" id="avBtn" aria-label="Minha conta" aria-haspopup="true" aria-expanded="false"><span class="av">${initials}</span><span class="nm">${first}</span>${ic('chev')}</button><div class="menu-pop" id="avPop">${menu}</div></div>`;
   $('top').innerHTML = `<div class="wrap nav"><a class="logo" href="${u ? (u.role === 'dono' ? '#painel' : '#explorar') : '#inicio'}" aria-label="Aluga Mídia, início">${LOGO}</a><div class="nav-mid">${mid}</div><div class="nav-r">${right}</div></div><nav class="bottom-nav">${bottom}</nav>`;
   $('miniS')?.addEventListener('submit', ev => {
     ev.preventDefault();
@@ -875,6 +879,7 @@ document.addEventListener('click', ev => {
     if (view === 'explorar') { ev.preventDefault(); explore(); }
   }
   if (t.closest('[data-reset]')) resetF();
+  if (t.closest('[data-howto]')) { ev.preventDefault(); const sc = () => document.querySelector('.how')?.scrollIntoView({behavior:'smooth', block:'center'}); if (view !== 'inicio') { go('inicio'); setTimeout(sc, 300); } else sc(); return; }
   if (t.closest('[data-trocar]')) { scrollTo({top:0, behavior:'smooth'}); setTimeout(() => { $('hq').focus(); hqOpen(); }, 250); return; }
   const by = t.closest('[data-buy]');
   if (by) { buy(+by.dataset.buy, by.dataset.price); return; }
