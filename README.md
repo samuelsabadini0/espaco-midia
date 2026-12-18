@@ -35,20 +35,21 @@ Na tela de login, os botões **Proprietário** e **Anunciante** entram direto em
 
 - **Home** (`#inicio`): banner com o título (com ícones 3D de outdoor, telão e TV entre as palavras) e a busca, tendo ao fundo o mapa da região com os preços. A busca segue a ordem da jornada: primeiro **Onde você quer anunciar?** (cidade, rua, avenida, rodovia ou nome do lugar, com sugestões agrupadas em Cidades, Ruas e rodovias e Espaços), o valor máximo e o botão Buscar; embaixo, o **tipo de mídia, opcional** (sem escolher, aparecem todos). Dá para buscar só com a cidade. A busca não mostra contagens: no sistema real, os resultados vêm da API de busca (e a busca por rua, de um serviço de endereços). Ao lado, o card **Pesquise no mapa** (ícone, título e botão) abre o Explorar com o mapa ligado; um clique no mapa do banner faz o mesmo.
 - Abaixo do banner, a home não supõe a cidade de ninguém: mostra **Explore por cidade** (todas as cidades da região) e fileiras por tipo (Outdoors, Telões e TVs, Fachadas/front-lights/muros, À beira de rodovia), para deixar claro que é um marketplace com de tudo. Quando a cidade é conhecida (a do cadastro ou a última buscada, guardada no navegador), aparece antes uma fileira **Espaços em <cidade>** com "Trocar cidade". No sistema real, a primeira visita pode usar a cidade aproximada pelo IP, sem pedir permissão, como sugestão que a pessoa troca. Por fim, a chamada para donos.
-- **Explorar** (`#explorar`): abre em lista. O botão **Mapa** liga a busca no mapa (lista e mapa lado a lado, com "Buscar ao mover o mapa"); **Lista** ou **Fechar mapa** desliga. No celular, o botão flutuante alterna entre lista e mapa.
-- **Página do espaço** (`#espaco-<id>`): fotos, recursos, localização, cálculo do período e botão de WhatsApp (só para quem está logado).
-- **Login e cadastro** (`#entrar`, `#criar-conta`): tela que cabe inteira no monitor. À direita, o formulário enxuto: escolha entre "Tenho um espaço" e "Quero anunciar" e campos em duas colunas. À esquerda, um painel amarelo com a mensagem comercial, que muda conforme o perfil: para donos, os 10 créditos grátis no primeiro mês; para anunciantes, as vantagens de buscar no Aluga Mídia. No celular, o painel fica abaixo do formulário.
-- **Painel do proprietário** (`#painel`): créditos, métricas e lista de anúncios (ativa, pausada, rascunho).
-- **Cadastrar mídia** (`#nova-midia`): passo a passo com tipo, local no mapa, detalhes, recursos, fotos e revisão.
+- **Explorar** (`#explorar`): abre em lista. O botão **Mapa** liga a busca no mapa (lista e mapa lado a lado, com "Buscar ao mover o mapa"); **Lista** ou **Fechar mapa** desliga. No celular, o botão flutuante alterna entre lista e mapa. Dá para escolher **vários tipos** de mídia ao mesmo tempo. Os filtros ativos aparecem como etiquetas que se removem com um toque, e ficam no endereço da página (`#explorar?cidade=Xanxerê&tipo=outdoor,led&ate=1500`), então a busca sobrevive ao recarregar e pode ser compartilhada. Sem resultado, a página sugere outros espaços na mesma cidade, o mesmo tipo em cidades vizinhas ou a busca sem o limite de preço.
+- **Capas sem foto**: enquanto o dono não envia fotos, cada espaço mostra uma ilustração do seu tipo (outdoor, front-light, telão LED, TV indoor, fachada, muro), com pequenas variações por espaço.
+- **Página do espaço** (`#espaco-<id>`): fotos (ou a ilustração com o aviso "Fotos em breve"), recursos, localização, cálculo do período e botão de WhatsApp (só para quem está logado). Quem salva um favorito sem estar logado vai para o cadastro e volta para o mesmo espaço, já salvo.
+- **Login e cadastro** (`#entrar`, `#criar-conta`): tela que cabe inteira no monitor. O login reconhece a conta pelo e-mail (sem escolher perfil); e-mail desconhecido mostra o aviso com o link para criar conta. Contas de teste: carlos@exemplo.com (dono) e juliana@exemplo.com (anunciante). À direita, o formulário enxuto: escolha entre "Tenho um espaço" e "Quero anunciar" e campos em duas colunas. À esquerda, um painel amarelo com a mensagem comercial, que muda conforme o perfil: para donos, os 10 créditos grátis no primeiro mês; para anunciantes, as vantagens de buscar no Aluga Mídia. No celular, o painel fica abaixo do formulário.
+- **Painel do proprietário** (`#painel`): créditos, métricas e lista de anúncios (ativa, pausada, rascunho), com a data de renovação de cada mídia e o aviso da próxima renovação (se o saldo cobre ou não).
+- **Cadastrar mídia** (`#nova-midia`): passo a passo com tipo, local no mapa, detalhes, recursos, fotos e revisão. Os erros aparecem no próprio campo, o rascunho é salvo sozinho no navegador (ao voltar, continua de onde parou) e as fotos são reduzidas antes de salvar.
 - **Créditos** (`#creditos`): saldo, pacotes (pagamento simulado) e extrato. Cada mídia ativa usa 10 créditos por mês e a compra mínima é de 30 créditos (pacotes de 30, 60 e 120). Os preços em reais dos pacotes ainda são de exemplo.
 - **Favoritos** (`#favoritos`).
 
 ## Modelo de créditos (freemium)
 
 - Toda conta nova de proprietário recebe 10 créditos grátis no primeiro mês.
-- Cada mídia ativa usa 10 créditos por mês, cobrados ao publicar e na renovação do dia 1º.
-- Com isso, a primeira mídia fica no ar por 30 dias sem custo. Depois, ou para mais mídias, o dono compra créditos.
-- Mídia pausada não é renovada no mês seguinte e pode ser reativada sem custo dentro do mês já pago.
+- Cada mídia ativa usa 10 créditos a cada 30 dias, cobrados ao publicar e renovados 30 dias depois (cada mídia tem a sua data).
+- Com isso, a primeira mídia fica no ar por 30 dias sem custo. Depois, ou para mais mídias, o dono compra créditos, a partir de 30 (pacotes de 30, 60 e 120).
+- Mídia pausada não é renovada e continua paga até o fim dos seus 30 dias; reativar nesse prazo não custa nada.
 
 ## Arquivos
 

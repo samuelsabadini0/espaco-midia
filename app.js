@@ -120,7 +120,54 @@ function photosOf(e) {
   const start = own.length ? pool.indexOf(own[i % own.length]) : i % pool.length;
   return pool.slice(start).concat(pool.slice(0, start)).slice(0, 3);
 }
-const emptyPh = e => `<div class="ph-empty pe-${esc(e.tipo || 'outdoor')}">${ic(e.tipo || 'outdoor')}</div>`;
+/* ---------- capa ilustrada (quando o espaço ainda não tem fotos) ---------- */
+const SK = {sky:'#F3F1EA', far:'#E7E4DA', near:'#DEDACD', gnd:'#E9E6DC', ink:'#141412', y:'#FFD400', w:'#FFFFFF'};
+const R = (x, y, w, h, f, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${o}/>`;
+const INK = ` stroke="${SK.ink}" stroke-width="3" stroke-linejoin="round"`;
+function adArt(x, y, w, h, v, dark) {
+  const a = dark ? SK.y : SK.ink, b = dark ? SK.w : SK.w, p = Math.round(h * .17);
+  if (v === 0) return R(x + p, y + p, w * .5, h * .13, a, ' rx="2"') + R(x + p, y + p + h * .21, w * .34, h * .13, a, ' rx="2"') + R(x + p, y + h - p - h * .15, w * .22, h * .15, b, ` rx="${h * .075}"${dark ? '' : INK.replace('3', '2')}`) + `<circle cx="${x + w * .77}" cy="${y + h * .5}" r="${h * .25}" fill="${b}"${dark ? '' : INK.replace('3', '2')}/>`;
+  if (v === 1) return `<circle cx="${x + w * .25}" cy="${y + h * .5}" r="${h * .27}" fill="${a}"/>` + R(x + w * .48, y + h * .3, w * .38, h * .13, a, ' rx="2"') + R(x + w * .48, y + h * .5, w * .26, h * .13, a, ' rx="2"') + R(x + w * .48, y + h * .7 - 2, w * .14, h * .06, a, ' rx="1"');
+  return R(x + p, y + p, w * .68, h * .16, a, ' rx="2"') + R(x + p, y + p + h * .25, w * .44, h * .16, a, ' rx="2"') + [0, 1, 2].map(i => R(x + w - p - h * .16 * (3 - i) - 6 * (2 - i), y + h - p - h * .16, h * .16, h * .16, i === 2 ? b : a, ' rx="2"')).join('');
+}
+function skyline(v) {
+  const sets = [[[18, 150, 46, 86], [70, 176, 38, 60], [300, 160, 40, 76], [346, 130, 44, 106]], [[10, 170, 60, 66], [330, 146, 36, 90], [372, 176, 30, 60]], [[24, 132, 34, 104], [62, 168, 44, 68], [316, 172, 58, 64]]];
+  return sets[v].map(([x, y, w, h]) => R(x, y, w, h, SK.far)).join('');
+}
+function scene(e, wide) {
+  const t = e.tipo || 'outdoor', hv = hash(e.id || e.titulo || t), v = hv % 3, s = (hv >> 3) % 3;
+  let bg = R(0, 0, 400, 300, SK.sky), g = R(0, 236, 400, 64, SK.gnd), o = '';
+  const sun = s !== 1 ? `<circle cx="${s ? 332 : 66}" cy="62" r="18" fill="#FFEA8F"/>` : '';
+  if (t === 'tv') {
+    bg = R(0, 0, 400, 300, '#F2EFE7') + R(0, 236, 400, 64, '#E6E1D5');
+    o = R(186, 166, 28, 10, SK.ink) + R(104, 58, 192, 114, SK.ink, ' rx="10"') + R(113, 67, 174, 96, SK.y, ' rx="3"') + adArt(113, 67, 174, 96, v)
+      + R(56, 204, 212, 52, SK.w, ' rx="4"' + INK) + R(56, 204, 212, 10, SK.ink)
+      + `<path d="M318 256h36l-5-34h-26z" fill="${SK.w}"${INK}/><path d="M336 222c-2-22-16-30-26-34 14 0 24 10 26 22 0-16 8-28 22-32-8 10-12 22-12 34" fill="none"${INK}/>`;
+    g = '';
+  } else if (t === 'empena') {
+    o = skyline(v) + R(96, 96, 40, 140, SK.near) + R(118, 34, 176, 202, SK.w, INK)
+      + [0, 1, 2, 3, 4, 5].map(r => [0, 1].map(c => R(132 + c * 22, 52 + r * 30, 14, 18, SK.sky, INK.replace('3', '2'))).join('')).join('')
+      + R(184, 50, 96, 146, SK.y, INK) + `<circle cx="232" cy="96" r="26" fill="${SK.w}"${INK.replace('3', '2')}/>` + R(198, 138, 68, 12, SK.ink, ' rx="2"') + R(198, 156, 46, 12, SK.ink, ' rx="2"') + R(198, 176, 30, 8, SK.ink, ' rx="2"') + R(130, 214, 24, 22, SK.ink);
+  } else if (t === 'outro') {
+    const br = [0, 1, 2, 3].map(r => `<path d="M24 ${160 + r * 19}h312" stroke="#CFC8B6" stroke-width="1.5"/>`).join('');
+    o = skyline((v + 1) % 3) + R(24, 140, 312, 96, '#EDE6D6') + br + R(18, 132, 324, 10, SK.ink, ' rx="2"')
+      + R(24, 140, 312, 96, 'none', INK) + R(56, 156, 248, 66, SK.y, INK) + adArt(56, 156, 248, 66, v)
+      + `<path d="M364 236v-50" stroke="${SK.ink}" stroke-width="3"/><circle cx="364" cy="170" r="24" fill="${SK.near}"${INK}/>`;
+  } else if (t === 'led') {
+    o = skyline(v) + R(84, 42, 232, 168, SK.y, ' rx="18" opacity=".22"') + R(190, 196, 20, 40, SK.ink) + R(170, 230, 60, 8, SK.ink, ' rx="2"')
+      + R(96, 54, 208, 144, SK.ink, ' rx="8"') + R(106, 64, 188, 124, '#26251F', ' rx="2"') + adArt(106, 64, 188, 124, v, 1)
+      + `<path d="M106 76h188M106 100h188M106 124h188M106 148h188M106 172h188" stroke="#000" stroke-opacity=".18" stroke-width="1"/>`;
+  } else {
+    const fl = t === 'frontlight';
+    const lamps = fl ? [128, 200, 272].map(x => `<path d="M${x} 66V46h16" fill="none" stroke="${SK.ink}" stroke-width="3" stroke-linejoin="round"/><path d="M${x + 12} 42h14l2 9h-18z" fill="${SK.ink}"/><path d="M${x + 12} 51h14l18 30h-50z" fill="${SK.w}" opacity=".5"/>`).join('') : '';
+    const legs = fl ? R(193, 186, 14, 50, SK.ink) : R(138, 182, 10, 54, SK.ink) + R(252, 182, 10, 54, SK.ink);
+    o = sun + skyline(v) + legs + `<path d="M70 190h260" stroke="${SK.ink}" stroke-width="3" stroke-linecap="round"/>`
+      + (fl ? '' : [96, 136, 176, 216, 256, 296].map(x => `<path d="M${x} 182v8" stroke="${SK.ink}" stroke-width="2"/>`).join(''))
+      + R(80, 66, 240, 116, SK.y, ' rx="3"' + INK) + adArt(80, 66, 240, 116, v) + lamps;
+  }
+  return `<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid ${wide ? 'meet' : 'slice'}" aria-hidden="true">${bg}${g}${o}</svg>`;
+}
+const emptyPh = (e, wide) => `<div class="ph-empty pe-${esc(e.tipo || 'outdoor')}${wide ? ' wide' : ''}">${scene(e, wide)}</div>`;
 const cover = e => { const p = photosOf(e)[0]; return p ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : emptyPh(e); };
 
 /* ---------- listagem pública ---------- */
@@ -715,7 +762,7 @@ function detail() {
   $('det').innerHTML = `
     <nav class="d-crumb"><a href="#explorar">Explorar</a>${ic('right')}<a href="#explorar" data-city="${esc(e.cidade)}">${esc(e.cidade)}</a>${ic('right')}<span>${esc(tipoN(e.tipo))}</span></nav>
     <div class="d-top"><div><h1>${esc(e.titulo)}</h1><p class="loc">${esc(e.end)} · ${esc(e.cidade)}, SC</p></div><div class="d-acts"><button type="button" data-share aria-label="Compartilhar">${ic('share')}Compartilhar</button><button type="button" data-fav="${esc(e.id)}" class="${fav ? 'on' : ''}" aria-label="Salvar">${ic('heart')}Salvar</button></div></div>
-    ${!ph.length ? `<div class="nophoto">${emptyPh(e)}<p><b>Fotos em breve</b><span>O dono ainda não enviou fotos deste espaço. Peça pelo WhatsApp.</span></p></div>` : ''}<div class="mosaic n${Math.min(3, tiles.length)}"${ph.length ? '' : ' hidden'}>${tiles.slice(0, 3).map((s, i) => `<div data-gal="${i}">${s}</div>`).join('')}${ph.length ? `<button class="btn line all" type="button" data-gal="0">${ic('grid')}Ver ${plural(ph.length, 'foto', 'fotos')}</button>` : ''}</div>
+    ${!ph.length ? `<div class="nophoto">${emptyPh(e, 1)}<p>${ic('camera')}<span><b>Fotos em breve</b>O dono ainda não enviou fotos deste espaço. Peça pelo WhatsApp.</span></p></div>` : ''}<div class="mosaic n${Math.min(3, tiles.length)}"${ph.length ? '' : ' hidden'}>${tiles.slice(0, 3).map((s, i) => `<div data-gal="${i}">${s}</div>`).join('')}${ph.length ? `<button class="btn line all" type="button" data-gal="0">${ic('grid')}Ver ${plural(ph.length, 'foto', 'fotos')}</button>` : ''}</div>
     <div class="d-body">
       <div class="d-main">
         <section><h2>${esc(tipoN(e.tipo))} em ${esc(e.cidade)}</h2><div class="d-facts"><span>${esc(e.dim)}</span><span>Mínimo de ${esc(e.min)}</span>${e.rec.includes('ilum') ? '<span>Iluminado</span>' : ''}${e.rec.includes('digital') ? '<span>Digital</span>' : ''}</div></section>
@@ -751,7 +798,8 @@ function openModal(html, cls) {
   document.querySelector('.m-box').className = 'm-box' + (cls ? ' ' + cls : '');
   $('modal').hidden = false;
   document.body.style.overflow = 'hidden';
-  document.querySelector('.m-x').focus();
+  document.querySelector('.m-box').scrollTop = 0;
+  document.querySelector('.m-x').focus({preventScroll:true});
 }
 function closeModal() { $('modal').hidden = true; $('mBody').innerHTML = ''; document.body.style.overflow = ''; }
 let tt;
@@ -764,6 +812,7 @@ function ask(title, text, okLabel, onOk, danger) {
 /* ---------- favoritos ---------- */
 function favs() {
   const l = S.favs.map(byId).filter(Boolean);
+  $('favSub').textContent = l.length ? plural(l.length, 'espaço salvo', 'espaços salvos') + '. O contato é direto com cada dono, pelo WhatsApp.' : 'Os espaços que você salvar aparecem aqui.';
   $('favGrid').innerHTML = l.length ? l.map(card).join('') : `<div class="empty">${ic('heart', 'big')}<h3>Nenhum favorito ainda</h3><p>Toque no coração dos espaços que você quer comparar depois.</p><a class="btn" href="#explorar">Explorar espaços</a></div>`;
 }
 
@@ -880,7 +929,7 @@ function credits() {
 /* ---------- cadastro de mídia (passo a passo) ---------- */
 let editId = null, pickMap, pickPin, M, step = 1;
 const STEPS = 6;
-$('mType').innerHTML = TIPOS.map(t => `<input type="radio" name="mtipo" id="mt-${t.k}" value="${t.k}"><label for="mt-${t.k}">${ic(t.k)}<span>${esc(t.n)}<small>${esc(TDESC[t.k])}</small></span></label>`).join('');
+$('mType').innerHTML = TIPOS.map(t => `<input type="radio" name="mtipo" id="mt-${t.k}" value="${t.k}"><label for="mt-${t.k}"><span class="tl-ph">${emptyPh({tipo:t.k, id:'tile'})}</span><span class="tl-t">${esc(t.n)}<small>${esc(TDESC[t.k])}</small></span></label>`).join('');
 $('mFeats').innerHTML = RECURSOS.map(r => `<input type="checkbox" id="mf-${r.k}" value="${r.k}"><label for="mf-${r.k}">${ic(r.k)}${esc(r.n)}</label>`).join('');
 $('prog').innerHTML = '<i></i>'.repeat(STEPS);
 // rascunho automático: o que foi preenchido sobrevive a recarregar a página ou sair sem querer
